@@ -142,3 +142,33 @@ a:focus-visible { outline: 1px solid var(--muted); outline-offset: 4px; }
 .wordmark {
   word-spacing: -0.04em;
 }
+/* Page entrance animation */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+  .wordmark,
+  .intro p,
+  .experience h2,
+  .experience li {
+    animation: fadeIn 680ms cubic-bezier(.22, .61, .36, 1) both;
+  }
+
+  .wordmark { animation-delay: 0ms; }
+
+  .intro p:nth-child(1) { animation-delay: 125ms; }
+  .intro p:nth-child(2) { animation-delay: 220ms; }
+  .intro p:nth-child(3) { animation-delay: 315ms; }
+
+  .experience h2 { animation-delay: 410ms; }
+
+  .experience li:nth-child(1) { animation-delay: 475ms; }
+  .experience li:nth-child(2) { animation-delay: 530ms; }
+  .experience li:nth-child(3) { animation-delay: 585ms; }
+  .experience li:nth-child(4) { animation-delay: 640ms; }
+  .experience li:nth-child(5) { animation-delay: 695ms; }
+
+}

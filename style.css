@@ -85,3 +85,50 @@ a:focus-visible { outline: 1px solid var(--muted); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+:root {
+  --size-wordmark: clamp(24px, 7.85vw, 128px);
+  --content-width: min(56vw, 760px);
+  --accent: #C83B35;
+}
+
+/* Paragraph links */
+.intro a {
+  color: var(--text);
+  font-weight: 400;
+  font-style: normal;
+  text-decoration: underline;
+  text-decoration-color: #A4A2A0;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* Paragraph link hover */
+.intro a:hover,
+.intro a:focus-visible {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+/* Experience links */
+.experience a {
+  text-decoration: none;
+}
+
+.experience a:hover,
+.experience a:focus-visible {
+  color: var(--accent);
+}
+
+/* Red cursor */
+@media (hover: hover) and (pointer: fine) {
+  body, a {
+    cursor: url("favicon.svg") 16 16, auto;
+  }
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+  :root {
+    --content-width: 100%;
+  }
+}

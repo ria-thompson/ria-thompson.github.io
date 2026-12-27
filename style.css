@@ -132,3 +132,10 @@ a:focus-visible { outline: 1px solid var(--muted); outline-offset: 4px; }
     --content-width: 100%;
   }
 }
+.wordmark {
+  letter-spacing: -0.055em;
+}
+
+.wordmark strong {
+  letter-spacing: -0.018em;
+}

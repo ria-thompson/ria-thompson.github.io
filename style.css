@@ -249,3 +249,6 @@ a:focus-visible {
     transition: none !important;
   }
 }
+.projects {
+  margin-top: var(--paragraph-gap);
+}

@@ -250,5 +250,5 @@ a:focus-visible {
   }
 }
 .projects {
-  margin-top: var(--paragraph-gap);
+  margin-top: 32px);
 }

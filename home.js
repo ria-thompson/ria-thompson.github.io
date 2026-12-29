@@ -1,10 +1,11 @@
 (() => {
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const mobile = matchMedia('(max-width: 600px)');
   let frame = 0;
   function sync() {
     frame = 0;
-    if (reduced.matches) {
+    if (reduced.matches || mobile.matches) {
       root.style.removeProperty('--home-progress');
       return;
     }
@@ -16,6 +17,7 @@
   window.addEventListener('scroll', schedule, {passive:true});
   window.addEventListener('pageshow', sync);
   reduced.addEventListener('change', sync);
+  mobile.addEventListener('change', sync);
 })();
 
 (() => {
@@ -37,4 +39,24 @@
     clearTimeout(timer);button.dataset.copied='true';status.textContent='Email address copied';
     timer=setTimeout(()=>{delete button.dataset.copied;status.textContent=''},1600);
   });
+})();
+
+/* Browsers without native cross-document transitions still get a soft return. */
+(() => {
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches || !document.referrer)return;
+  const from=new URL(document.referrer);
+  if(from.origin!==location.origin || !/^\/chroma\/?(?:index\.html)?$/.test(from.pathname))return;
+  const logo=document.getElementById('homeWordmark');
+  if(!logo?.animate)return;
+  function expand(){
+    const style=getComputedStyle(logo),root=getComputedStyle(document.documentElement);
+    const initial=parseFloat(root.getPropertyValue('--home-logo-size'));
+    const full=parseFloat(style.fontSize);
+    const top=(parseFloat(root.getPropertyValue('--home-header-height'))-initial)/2;
+    const dy=top-logo.getBoundingClientRect().top;
+    if(full>initial)logo.animate([{transformOrigin:'left top',transform:'translateY('+dy+'px) scale('+(initial/full)+')'},{transformOrigin:'left top',transform:'none'}],{duration:340,easing:'cubic-bezier(.22,.72,.23,1)'});
+  }
+  if('onpagereveal' in window)window.addEventListener('pagereveal',e=>{if(!e.viewTransition)expand()},{once:true});
+  else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',expand,{once:true});
+  else expand();
 })();

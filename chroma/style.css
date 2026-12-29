@@ -135,11 +135,11 @@ html{scrollbar-gutter:stable}
   .chroma-surface .palette{padding-top:34px;padding-bottom:41px}
 }
 
-/* Preserve the original Chroma type style; optically match Archivo's name. */
+/* Preserve the original Chroma type style, at the same size as the name. */
 .masthead-lockup .wordmark{
   font-family:Arial,Helvetica,sans-serif;
   font-stretch:normal;
-  font-size:calc(var(--masthead-type-size) * 1.05);
+  font-size:var(--masthead-type-size);
   font-weight:400;
   letter-spacing:-.045em;
   line-height:1;
@@ -217,5 +217,5 @@ html{scrollbar-gutter:stable}
  }
 }
 
-/* Keep a clear 16px gap below the mobile masthead, with info open or closed. */
-@media(max-width:700px){.chroma-surface .shell{padding-top:16px}}
+/* Match the mobile masthead and composition section gaps. */
+@media(max-width:700px){.chroma-surface .shell{padding-top:16px}.chroma-surface .work{padding-top:16px}}

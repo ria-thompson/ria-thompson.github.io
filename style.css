@@ -264,8 +264,14 @@ a:focus-visible {
 
 
 
-/* Stable shared portfolio wordmark. No scroll-driven sizing or translation. */
-:root { --home-header-height: 90px; --home-logo-size: 50px; }
+/* The logo shrinks on scroll, but never below Chroma's shared header size. */
+:root {
+  --home-header-height: 90px;
+  --home-logo-size: 50px;
+  --home-logo-large: var(--size-wordmark);
+  --home-logo-top: 48px;
+  --home-progress: 0;
+}
 html { scrollbar-gutter: stable; }
 body { padding-top: 0; }
 .home-masthead {
@@ -274,25 +280,34 @@ body { padding-top: 0; }
   z-index: 4;
   height: var(--home-header-height);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  padding-top: calc(var(--home-logo-top) * (1 - var(--home-progress)) + (var(--home-header-height) - var(--home-logo-size)) / 2 * var(--home-progress));
   background: var(--background);
 }
 .home-masthead .wordmark {
-  font-size: var(--home-logo-size);
+  font-size: max(var(--home-logo-size), calc(var(--home-logo-large) * (1 - var(--home-progress)) + var(--home-logo-size) * var(--home-progress)));
   width: max-content;
   transform: none;
   animation: none;
   view-transition-name: ria-logo;
 }
-.home-masthead + .intro { margin-top: var(--intro-gap); }
+.home-masthead + .intro {
+  margin-top: calc(var(--intro-gap) + max(0px, var(--home-logo-top) + var(--home-logo-large) - var(--home-header-height)));
+}
 @media (max-width: 820px) {
   :root { --home-header-height: 76px; --home-logo-size: 36px; }
 }
 @media (max-width: 600px) {
-  :root { --home-header-height: 66px; --home-logo-size: 23px; }
+  :root { --home-header-height: 66px; --home-logo-size: 23px; --home-logo-large: clamp(22px,8vw,48px); --home-logo-top: 36px; }
 }
 @media (max-width: 380px) { :root { --home-logo-size: 21px; } }
 @media (max-width: 350px) { :root { --home-logo-size: 18px; } }
-::view-transition-group(ria-logo) { animation: none; }
-::view-transition-old(ria-logo) { display: none; }
-::view-transition-new(ria-logo) { animation: none; mix-blend-mode: normal; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --home-progress: 1; }
+  .home-masthead + .intro { margin-top: var(--intro-gap); }
+}
+::view-transition-group(ria-logo) { animation-duration: 300ms; animation-timing-function: cubic-bezier(.22,.72,.23,1); }
+::view-transition-old(ria-logo), ::view-transition-new(ria-logo) { animation-duration: 300ms; mix-blend-mode: normal; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(ria-logo), ::view-transition-old(ria-logo), ::view-transition-new(ria-logo) { animation-duration: 0s; }
+}

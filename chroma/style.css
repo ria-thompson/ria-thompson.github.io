@@ -107,10 +107,11 @@ body{background:#fff}
 ::view-transition-new(root){animation:250ms ease-out both chroma-fade-in}
 @media(prefers-reduced-motion:reduce){.about-inline{transition:none}::view-transition-old(root),::view-transition-new(root){animation-duration:0s}}
 
-::view-transition-group(ria-logo){animation:none}
-::view-transition-old(ria-logo){display:none}
-::view-transition-new(ria-logo){animation:none;mix-blend-mode:normal}
-@media(prefers-reduced-motion:reduce){::view-transition-group(ria-logo),::view-transition-old(ria-logo),::view-transition-new(ria-logo){animation-duration:0s}}
+::view-transition-group(ria-logo) { animation-duration: 300ms; animation-timing-function: cubic-bezier(.22,.72,.23,1); }
+::view-transition-old(ria-logo), ::view-transition-new(ria-logo) { animation-duration: 300ms; mix-blend-mode: normal; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(ria-logo), ::view-transition-old(ria-logo), ::view-transition-new(ria-logo) { animation-duration: 0s; }
+}
 
 html{scrollbar-gutter:stable}
 /* Match the portfolio's link treatments. */

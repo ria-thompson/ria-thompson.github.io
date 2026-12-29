@@ -11,7 +11,7 @@ let selected=null,drag=null,resize=null,toastTimer,suppressClickUntil=0,autoFram
 const board=$('board'),labels=$('labels'),controls=$('paletteControls'),shade=$('shadeRange');
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2300)}
 function normalize(){if(!palette.length)return;const total=palette.reduce((s,c)=>s+c.weight,0);palette.forEach(c=>c.weight=c.weight/total*100)}
-function add(color,index=palette.length){
+function add(color,index=palette.length,selectOnAdd=false){
  if(palette.some(p=>p.hex===color.hex))return;
  if(palette.length===4){toast('Remove a color to add another');return}
  const portion=100/(palette.length+1);
@@ -19,11 +19,12 @@ function add(color,index=palette.length){
  palette.splice(Math.min(palette.length,Math.max(0,index)),0,{...color,weight:portion});
  const deficit=palette.reduce((s,p)=>s+Math.max(0,8-p.weight),0),surplus=palette.reduce((s,p)=>s+Math.max(0,p.weight-8),0);
  if(deficit&&surplus)palette.forEach(p=>p.weight=p.weight<8?8:p.weight-deficit*(p.weight-8)/surplus);
+ if(selectOnAdd)selected=color.hex;
  normalize();render();
 }
 function remove(hex){palette=palette.filter(c=>c.hex!==hex);if(selected===hex)selected=null;normalize();render()}
 function move(from,to){if(from<0||from>=palette.length)return;const [item]=palette.splice(from,1);if(to>from)to--;palette.splice(Math.max(0,Math.min(palette.length,to)),0,item);render()}
-function toggle(c){if(palette.some(p=>p.hex===c.hex))choose(c.hex);else add(c)}
+function toggle(c){if(palette.some(p=>p.hex===c.hex))choose(c.hex);else add(c,palette.length,true)}
 function choose(hex){selected=selected===hex?null:hex;syncSelection();renderControls()}
 function syncSelection(){board.querySelectorAll('.block').forEach((b,i)=>{const on=palette[i]?.hex===selected;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});labels.querySelectorAll('.label-pick').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===selected)))}
 function renderRings(){

@@ -253,7 +253,7 @@ a:focus-visible {
   margin-top: 32px;
 }
 
-/* Same-origin page transitions; homepage wordmark stays unchanged. */
+/* Same-origin page transitions. */
 @view-transition { navigation: auto; }
 @keyframes page-out { to { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
@@ -261,3 +261,31 @@ a:focus-visible {
 ::view-transition-new(root) { animation: 250ms ease-out both page-in; }
 @media (prefers-reduced-motion: no-preference) { .projects li:nth-child(3) { animation-delay: 935ms; } }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0s; } }
+
+
+/* Keep the homepage wordmark's original size at rest, then shrink it in place. */
+:root { --home-header-height: 76px; --home-logo-large: var(--size-wordmark); --home-logo-small: 25px; }
+.home-masthead {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  height: var(--home-header-height);
+  background: var(--background);
+}
+.home-masthead .wordmark {
+  width: max-content;
+  transform-origin: left top;
+  transform: translateY(var(--home-logo-offset, 0px)) scale(var(--home-logo-scale, 1));
+  view-transition-name: ria-logo;
+}
+.home-masthead + .intro {
+  margin-top: max(0px, calc(var(--intro-gap) + var(--home-logo-large) - var(--home-header-height)));
+}
+@media (max-width: 600px) {
+  :root { --home-header-height: 66px; --home-logo-large: clamp(22px, 8vw, 48px); --home-logo-small: 21px; }
+}
+@media (max-width: 350px) { :root { --home-logo-small: 18px; } }
+::view-transition-group(ria-logo) { animation-duration: 360ms; animation-timing-function: cubic-bezier(.22,.72,.23,1); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(ria-logo), ::view-transition-old(ria-logo), ::view-transition-new(ria-logo) { animation-duration: 0s; }
+}

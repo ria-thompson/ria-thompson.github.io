@@ -223,3 +223,9 @@ html{scrollbar-gutter:stable}
 
 /* Keep slash and title optically aligned with the name and readable over colored surfaces. */
 .masthead-lockup .masthead-slash,.masthead-lockup .wordmark{position:relative;font-size:var(--masthead-type-size);line-height:1;white-space:nowrap}
+
+/* A consistent info mark on both light and dark palette surfaces. */
+.info-button.over-dark-swatch{color:#fff}
+.info-button.over-dark-swatch[aria-expanded=true] span{background:#fff;color:#252522;border-color:#fff}
+.info-button.over-light-swatch{color:#111}
+@media(forced-colors:active){.info-button.over-dark-swatch,.info-button.over-light-swatch{color:ButtonText}.info-button.over-dark-swatch[aria-expanded=true] span{background:ButtonText;color:ButtonFace;border-color:ButtonText}}

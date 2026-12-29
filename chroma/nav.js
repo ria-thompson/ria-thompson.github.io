@@ -50,6 +50,13 @@ info.addEventListener('click',()=>{
     }
    });
   }
+  // Keep the small icon as one legible shape rather than splitting its fill.
+  const icon=info.querySelector('span').getBoundingClientRect();
+  const iconArea=icon.width*icon.height;
+  let darkArea=0,lightArea=0;
+  surfaces.forEach(s=>{const b=intersect(icon,s.rect);if(b){const area=(b.right-b.left)*(b.bottom-b.top);if(s.dark)darkArea+=area;else lightArea+=area}});
+  info.classList.toggle('over-dark-swatch',iconArea>0&&darkArea>iconArea/2);
+  info.classList.toggle('over-light-swatch',iconArea>0&&lightArea>iconArea/2);
   draw(accent,red,r);draw(light,white,r);
   suffixes.forEach(el=>{
    const rect=el.getBoundingClientRect(),white=[],black=[];

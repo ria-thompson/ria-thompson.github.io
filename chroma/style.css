@@ -135,13 +135,13 @@ html{scrollbar-gutter:stable}
   .chroma-surface .palette{padding-top:34px;padding-bottom:41px}
 }
 
-/* Match the name and project wordmark optically, including the stretched face. */
+/* Equal scale, distinct type voice for the project name. */
 .masthead-lockup .wordmark{
-  font-family:Archivo,Arial,sans-serif;
-  font-stretch:125%;
+  font-family:"Neue Haas Grotesk Display Pro","Neue Haas Grotesk","Helvetica Neue",Arial,sans-serif;
+  font-stretch:normal;
   font-size:var(--masthead-type-size);
   font-weight:400;
-  letter-spacing:-.055em;
+  letter-spacing:-.045em;
   line-height:1;
   -webkit-font-smoothing:antialiased;
 }

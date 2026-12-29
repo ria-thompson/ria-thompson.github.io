@@ -51,16 +51,16 @@ h1{font-weight:400}
 .info-button span::after{width:1.7px;height:6px;border-radius:1px;top:7px}
 
 /* Chroma's compact, single-surface portfolio header. */
-:root{--page-gutter:40px;--frame-width:1440px;--header-height:76px}
+:root{--page-gutter:40px;--frame-width:1440px;--header-height:76px;--masthead-type-size:25px}
 body{background:#fff}
 .site-masthead{position:sticky;top:0;z-index:10;height:var(--header-height);padding:0 var(--page-gutter);display:block;background:#fff}
 .masthead-inner{height:100%;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .masthead-lockup{display:flex;align-items:center;gap:12px;white-space:nowrap;min-width:0}
-.portfolio-title{font-family:Archivo,Arial,sans-serif;font-stretch:125%;font-weight:400;font-size:25px;letter-spacing:-.055em;word-spacing:-.08em;line-height:1;color:#111111;-webkit-font-smoothing:antialiased}
+.portfolio-title{font-family:Archivo,Arial,sans-serif;font-stretch:125%;font-weight:400;font-size:var(--masthead-type-size);letter-spacing:-.055em;word-spacing:-.08em;line-height:1;color:#111111;-webkit-font-smoothing:antialiased}
 .portfolio-title strong{font-weight:900;letter-spacing:-.024em}
 .portfolio-title{view-transition-name:ria-logo}
 .masthead-slash{font-size:24px;line-height:1;color:#bcbcb7;font-weight:400}
-.masthead-lockup .wordmark{font-size:25px;font-weight:400;color:#777;letter-spacing:-1px;margin:0}
+.masthead-lockup .wordmark{font-size:var(--masthead-type-size);font-weight:400;color:#777;letter-spacing:-1px;margin:0}
 .info-button{flex:none}
 .info-button[aria-expanded=true] span{background:#252522;color:#fff;border-color:#252522}
 .chroma-surface{min-height:calc(100dvh - var(--header-height))}
@@ -97,9 +97,9 @@ body{background:#fff}
  .label i{width:28px;height:28px}
 }
 @media(max-width:820px){:root{--header-height:76px}.portfolio-title{font-size:25px}}
-@media(max-width:600px){:root{--header-height:66px;--page-gutter:24px}.masthead-lockup{gap:8px}.portfolio-title{font-size:23px}.masthead-slash,.masthead-lockup .wordmark{font-size:21px}}
-@media(max-width:380px){.portfolio-title{font-size:21px}}
-@media(max-width:350px){.masthead-lockup{gap:6px}.portfolio-title,.masthead-lockup .wordmark{font-size:18px}}
+@media(max-width:600px){:root{--header-height:66px;--page-gutter:24px;--masthead-type-size:23px}.masthead-lockup{gap:8px}.masthead-slash{font-size:21px}}
+@media(max-width:380px){:root{--masthead-type-size:21px}}
+@media(max-width:350px){:root{--masthead-type-size:18px}.masthead-lockup{gap:6px}}
 @view-transition{navigation:auto}
 @keyframes chroma-fade-in{from{opacity:0}to{opacity:1}}
 @keyframes chroma-fade-out{to{opacity:0}}
@@ -107,8 +107,9 @@ body{background:#fff}
 ::view-transition-new(root){animation:250ms ease-out both chroma-fade-in}
 @media(prefers-reduced-motion:reduce){.about-inline{transition:none}::view-transition-old(root),::view-transition-new(root){animation-duration:0s}}
 
-::view-transition-group(ria-logo) { animation-duration: 300ms; animation-timing-function: cubic-bezier(.22,.72,.23,1); }
-::view-transition-old(ria-logo), ::view-transition-new(ria-logo) { animation-duration: 300ms; mix-blend-mode: normal; }
+::view-transition-group(ria-logo) { animation: none; }
+::view-transition-old(ria-logo) { display: none; }
+::view-transition-new(ria-logo) { animation: none; mix-blend-mode: normal; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(ria-logo), ::view-transition-old(ria-logo), ::view-transition-new(ria-logo) { animation-duration: 0s; }
 }

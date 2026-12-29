@@ -372,3 +372,28 @@ body { padding-top: 0; }
 @media(prefers-reduced-motion:reduce){
   .intro .link-cue{transition:none}
 }
+
+/* Keep both confirmation icons in one space so they can crossfade smoothly. */
+.intro .email-copy{gap:0}
+.email-cue-stack{
+  position:relative;display:inline-block;flex:none;width:15px;height:15px;
+  margin-left:3px;overflow:hidden;
+  transition:width 420ms cubic-bezier(.22,.61,.36,1),margin-left 420ms cubic-bezier(.22,.61,.36,1);
+}
+.intro .email-copy .email-cue-stack .link-cue{
+  display:block;position:absolute;left:0;top:0;
+  width:15px;height:15px;margin:0;overflow:visible;
+  transition:opacity 380ms ease,transform 420ms cubic-bezier(.22,.61,.36,1),color 300ms ease;
+}
+.intro .email-copy .email-cue-stack .cue-copy{opacity:1;transform:none}
+.intro .email-copy .email-cue-stack .cue-copied{opacity:0;transform:translateY(-3px) scale(.88)}
+.intro .email-copy[data-copied="true"] .email-cue-stack .cue-copy{opacity:0;transform:translateY(3px) scale(.88)}
+.intro .email-copy[data-copied="true"] .email-cue-stack .cue-copied{opacity:1;transform:none;color:var(--accent)}
+@media(hover:hover) and (pointer:fine){
+  .email-cue-stack{width:0;margin-left:0}
+  .email-copy:hover .email-cue-stack,.email-copy:focus-visible .email-cue-stack,.email-copy[data-copied="true"] .email-cue-stack{width:15px;margin-left:3px}
+  .intro .email-copy:not(:hover):not(:focus-visible):not([data-copied="true"]) .email-cue-stack .cue-copy{opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .email-cue-stack,.intro .email-copy .email-cue-stack .link-cue{transition:none;transform:none}
+}

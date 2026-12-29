@@ -159,7 +159,7 @@ html{scrollbar-gutter:stable}
  html.ink-active:has(#backPortfolio:focus-visible) .chroma-ink{display:none}
  html.ink-active #backPortfolio:hover,html.ink-active #backPortfolio:focus-visible{color:#C83B35}
 }
-html.ink-over-palette #backPortfolio{color:#111;text-shadow:0 0 2px #fff,0 0 2px #fff}
+html.ink-over-palette #backPortfolio{color:#111;text-shadow:none}
 @media(forced-colors:active){
  html.ink-active .chroma-ink{display:none}
  html.ink-active #backPortfolio{color:CanvasText}
@@ -186,4 +186,48 @@ html.ink-over-palette #backPortfolio{color:#111;text-shadow:0 0 2px #fff,0 0 2px
 @media(max-width:350px){
  :root{--page-gutter:18px}
  .masthead-lockup,.masthead-inner{gap:4px}
+}
+
+/* No shadow: a clipped white copy of the wordmark follows dark color surfaces. */
+#contrastInk{position:fixed;inset:0;z-index:13;pointer-events:none;overflow:hidden}
+.contrast-clip{position:absolute;overflow:hidden;pointer-events:none}
+.contrast-clip .portfolio-title{position:absolute;white-space:nowrap;color:white;view-transition-name:none;text-shadow:none}
+@media(forced-colors:active){#contrastInk{display:none}}
+/* Intentionally separate the explanation from the rings, with a tighter palette gap. */
+@media(max-width:700px){
+ .about-copy{padding-bottom:36px}
+ .chroma-surface .palette{padding-top:22px;padding-bottom:0}
+ .chroma-surface .work{padding-top:12px}
+}
+/* Touch scrolling stays native; horizontal movement within the palette is explicit. */
+.swatch,.board,.block,.divider-handle{touch-action:pan-y}
+.divider-handle{width:44px}
+.divider-handle:after{transition:width .16s,height .16s}
+.divider-handle.resizing:after{width:9px;height:40px}
+.block.selected:after{content:"";position:absolute;inset:3px;border:1px solid #ffffffd9;pointer-events:none}
+.drag-ghost{opacity:.9}
+.label-pick{display:flex;align-items:center;gap:7px;text-align:left;white-space:nowrap;min-height:44px}
+.label-pick:focus-visible{outline-offset:1px}
+.palette-controls{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #efefee}
+.control-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500}
+.palette-control{width:38px;height:42px;flex:none;border:1px solid #dededb;font-size:19px;color:#41413f;display:grid;place-items:center}
+.palette-control:disabled{opacity:.25;cursor:default}
+.control-value{min-width:35px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+@media(hover:hover) and (pointer:fine){.divider-handle{width:26px}.palette-control:hover:not(:disabled){background:#f7f7f5}}
+@media(max-width:350px){.palette-controls{gap:5px}.palette-control{width:34px}}
+@media(prefers-reduced-motion:reduce){.divider-handle:after{transition:none}}
+/* The external cue appears only when a fine-pointer user interacts with the link. */
+.about-cue{display:inline-flex;align-items:baseline;gap:0}
+.about-external{width:0;height:15px;opacity:0;flex:none;overflow:hidden;margin-left:0;transition:width .22s ease,margin-left .22s ease,opacity .18s ease}
+@media(hover:hover) and (pointer:fine){
+ .about-cue:hover .about-external,.about-cue:focus-visible .about-external{width:15px;margin-left:4px;opacity:1}
+}
+@media(max-width:600px),(hover:none) and (pointer:coarse){.about-cue{display:inline}.about-external{display:none}}
+@media(prefers-reduced-motion:reduce){.about-external{transition:none}}
+
+/* iOS/Android: keep native text selection and long-press callouts off the canvas. */
+@media(hover:none),(pointer:coarse){
+ .board,.block,.swatch,.swatch i,.divider-handle,.label-pick{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+ }
 }

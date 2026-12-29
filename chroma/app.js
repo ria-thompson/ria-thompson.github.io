@@ -63,50 +63,76 @@ function displayHex(c,tone=c.tone||0){
  const n=parseInt(c.hex.slice(1),16),t=Math.abs(tone)/100,dest=tone<0?255:0;
  return '#'+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v+(dest-v)*t).toString(16).padStart(2,'0')).join('');
 }
-function haptic(){try{navigator.vibrate?.(9)}catch{}}
+function haptic(duration=9){try{navigator.vibrate?.(duration)}catch{}}
 function renderControls(){
  const c=palette[selectedIndex()];controls.classList.toggle('is-open',!!c);controls.inert=!c;controls.setAttribute('aria-hidden',String(!c));
  if(!c)return;
  $('shadeName').textContent=c.name;shade.value=c.tone||0;
  shade.setAttribute('aria-label','Adjust '+c.name+' tone');
- shade.style.setProperty('--light',displayHex(c,-20));shade.style.setProperty('--base',c.hex);shade.style.setProperty('--deep',displayHex(c,20));
+ shade.style.setProperty('--light',displayHex(c,-20));shade.style.setProperty('--base',c.hex);shade.style.setProperty('--deep',displayHex(c,20));shade.style.setProperty('--thumb',displayHex(c));
  shade.setAttribute('aria-valuetext',toneText(+shade.value));$('shadeReset').disabled=+shade.value===0;
 }
 function toneText(v){return v===0?'Original color':Math.abs(v)+'% '+(v<0?'lighter':'deeper')}
 function setTone(v){
  const c=palette[selectedIndex()];if(!c)return;const previous=c.tone||0;c.tone=v;
  if(Math.round(previous/5)!==Math.round(v/5)||v===0&&previous!==0)haptic();
- const i=selectedIndex();board.querySelectorAll('.block')[i].style.background=displayHex(c);labels.querySelectorAll('.label i')[i].style.background=displayHex(c);
+ const i=selectedIndex();shade.style.setProperty('--thumb',displayHex(c));board.querySelectorAll('.block')[i].style.background=displayHex(c);labels.querySelectorAll('.label i')[i].style.background=displayHex(c);
  shade.setAttribute('aria-valuetext',toneText(v));$('shadeReset').disabled=v===0;document.dispatchEvent(new Event('chroma:palettechange'));
 }
 shade.addEventListener('input',()=>setTone(+shade.value));$('shadeReset').onclick=()=>{shade.value=0;setTone(0)};
 function render(){syncRings();renderBoard();renderLabels();syncSelection();renderControls();$('reset').disabled=!palette.length;document.dispatchEvent(new Event('chroma:palettechange'))}
 function updateSizes(show=!!resize){let pos=0;board.querySelectorAll('.block').forEach((el,i)=>{const c=palette[i];el.style.width=c.weight+'%';el.style.setProperty('--weight',c.weight);el.setAttribute('aria-label',c.name+', '+Math.round(c.weight)+' percent. Select or drag to reorder.')});board.querySelectorAll('.divider-handle').forEach((el,i)=>{pos+=palette[i].weight;el.style.left=pos+'%';el.setAttribute('aria-valuenow',Math.round(palette[i].weight));el.setAttribute('aria-valuemax',Math.round(palette[i].weight+palette[i+1].weight-8))});updateLabels(show);document.dispatchEvent(new Event('chroma:palettechange'))}
 function openGaps(){
- board.classList.add('dropping');
+ const d=drag;board.classList.add('dropping');d.from=palette.findIndex(c=>c.hex===d.color.hex);
  const blocks=[...board.querySelectorAll('.block')];
- for(let i=0;i<=blocks.length;i++){const slot=document.createElement('div');slot.className='drop-slot';slot.dataset.slot=i;slot.setAttribute('aria-hidden','true');if(blocks[i])board.insertBefore(slot,blocks[i]);else board.appendChild(slot)}
+ board.style.setProperty('--drop-gap',(d.from>=0?palette[d.from].weight:100/(palette.length+1))+'%');
+ blocks.forEach((b,i)=>{b.style.order=2*i+1;b.classList.toggle('drag-removed',i===d.from)});
+ for(let i=0;i<=blocks.length;i++){
+  if(d.from>=0&&i===d.from+1)continue;
+  const slot=document.createElement('div');slot.className='drop-slot';slot.dataset.slot=i;slot.style.order=2*i;slot.setAttribute('aria-hidden','true');board.appendChild(slot);
+ }
+ d.shown=null;d.target=null;if(d.from>=0)setGap(d.from,false);
+}
+function setGap(target,animate=true){
+ if(!drag||target===drag.shown)return;
+ const blocks=[...board.querySelectorAll('.block:not(.drag-removed)')],old=blocks.map(b=>b.getBoundingClientRect().left);
+ blocks.forEach(b=>b.getAnimations().forEach(a=>a.cancel()));
+ board.querySelectorAll('.drop-slot').forEach(s=>s.classList.toggle('active',Number(s.dataset.slot)===target));drag.shown=target;
+ if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)blocks.forEach((b,i)=>{const dx=old[i]-b.getBoundingClientRect().left;if(Math.abs(dx)>1)b.animate([{transform:'translateX('+dx+'px)'},{transform:'translateX(0)'}],{duration:190,easing:'cubic-bezier(.22,.75,.25,1)'})});
+ document.dispatchEvent(new Event('chroma:palettechange'));
 }
 function startDrag(e,type,color,el,index){
  if(e.button!==0||drag||resize)return;drag={id:e.pointerId,type,color,el,index,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false,touch:false,target:null};
  try{el.setPointerCapture(e.pointerId)}catch{}
 }
 function activateDrag(){
- if(!drag||drag.moved)return;drag.moved=true;
- const ghost=document.createElement('div');ghost.className='drag-ghost';ghost.style.background=displayHex(palette.find(c=>c.hex===drag.color.hex)||drag.color);document.body.appendChild(ghost);drag.ghost=ghost;
- drag.el.classList.add('moving');openGaps();if(drag.touch)haptic();refreshDrop();autoFrame=requestAnimationFrame(autoScroll);
+ if(!drag||drag.moved)return;
+ const existing=palette.find(c=>c.hex===drag.color.hex);
+ if(!existing&&palette.length>=4){toast('Remove a color to add another');suppressClickUntil=Date.now()+400;finishDrag(true);return}
+ drag.moved=true;
+ const bounds=drag.el.getBoundingClientRect(),ghost=document.createElement('div');
+ ghost.className='drag-ghost';ghost.style.background=drag.type==='source'?drag.color.hex:displayHex(drag.color);
+ ghost.style.width=(bounds.width*.7)+'px';ghost.style.height=(bounds.height*.7)+'px';
+ document.body.appendChild(ghost);drag.ghost=ghost;
+ drag.el.classList.add('moving');openGaps();
+ if(drag.touch)haptic(12);
+ refreshDrop();autoFrame=requestAnimationFrame(autoScroll);
 }
 function refreshDrop(){
  if(!drag?.moved)return;const {lastX:x,lastY:y}=drag;
- drag.ghost.style.left=x+'px';drag.ghost.style.top=(y-(drag.touch?46:15))+'px';
+ drag.ghost.style.left=x+'px';drag.ghost.style.top=(y-(drag.touch?drag.ghost.offsetHeight/2+10:12))+'px';
  const r=board.getBoundingClientRect(),slots=[...board.querySelectorAll('.drop-slot')];
  let target=null;
  if(x>=r.left-12&&x<=r.right+12&&y>=r.top-20&&y<=r.bottom+20){
-  const distances=slots.map(s=>{const p=s.getBoundingClientRect();return Math.abs(x-(p.left+p.right)/2)});
-  target=distances.indexOf(Math.min(...distances));
-  if(drag.target!==null&&distances[drag.target]<=distances[target]+7)target=drag.target;
+  const active=slots.find(s=>s.classList.contains('active')),rect=active?.getBoundingClientRect();
+  if(rect&&x>=rect.left-5&&x<=rect.right+5)target=Number(active.dataset.slot);
+  else{let nearest=Infinity;slots.forEach(s=>{const p=s.getBoundingClientRect(),distance=Math.abs(x-(p.left+p.right)/2);if(distance<nearest){nearest=distance;target=Number(s.dataset.slot)}})}
  }
- if(target!==drag.target){if(drag.touch&&target!==null)haptic();drag.target=target;slots.forEach((s,i)=>s.classList.toggle('active',i===target))}
+ if(target!==drag.target){
+  if(drag.touch&&target!==null)haptic(7);
+  drag.target=target;if(target!==null)setGap(target);else if(drag.from<0)setGap(null);
+ }
+ board.classList.toggle('accepting',target!==null);drag.ghost.classList.toggle('over-target',target!==null);
 }
 function autoScroll(){
  autoFrame=0;if(!drag?.moved)return;const y=drag.lastY,edge=70,speed=y<edge?-Math.ceil((edge-y)/8):y>innerHeight-edge?Math.ceil((y-innerHeight+edge)/8):0;
@@ -116,16 +142,20 @@ function autoScroll(){
 function dragMove(e){
  if(!drag||drag.touch||drag.id!==e.pointerId)return;drag.lastX=e.clientX;drag.lastY=e.clientY;
  if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;activateDrag()}
- if(e.cancelable)e.preventDefault();refreshDrop();
+ if(!drag)return;if(e.cancelable)e.preventDefault();refreshDrop();
 }
 function finishDrag(cancel=false){
  if(!drag)return;const d=drag;drag=null;clearTimeout(d.timer);cancelAnimationFrame(autoFrame);autoFrame=0;
- d.ghost?.remove();d.el.classList.remove('moving');board.classList.remove('dropping');board.querySelectorAll('.drop-slot').forEach(s=>s.remove());
+ d.ghost?.remove();d.el.classList.remove('moving');
+ board.classList.remove('dropping','accepting');board.querySelectorAll('.drop-slot').forEach(s=>s.remove());
+ board.querySelectorAll('.block').forEach(b=>{b.classList.remove('drag-removed');b.style.removeProperty('order');b.getAnimations().forEach(a=>a.cancel())});board.style.removeProperty('--drop-gap');
  if(!d.moved)return;suppressClickUntil=Date.now()+400;
- if(cancel||d.target===null)return;
+ if(cancel||d.target===null){document.dispatchEvent(new Event('chroma:palettechange'));return}
  const index=palette.findIndex(c=>c.hex===d.color.hex);
  if(index>=0)move(index,d.target);else add(d.color,d.target);
- if(d.touch)haptic();
+ const placed=board.querySelectorAll('.block')[palette.findIndex(c=>c.hex===d.color.hex)];
+ if(placed&&!matchMedia('(prefers-reduced-motion: reduce)').matches)placed.animate([{transform:'scale(.97)'},{transform:'scale(1)'}],{duration:180,easing:'cubic-bezier(.22,.75,.25,1)'});
+ if(d.touch)haptic(14);
 }
 document.addEventListener('pointermove',dragMove,{passive:false});
 document.addEventListener('pointerup',e=>{if(drag&&!drag.touch&&drag.id===e.pointerId)finishDrag()});

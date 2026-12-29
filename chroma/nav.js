@@ -32,37 +32,21 @@ info.addEventListener('click',()=>{
  }
  function sync(){
   frame=0;
-  const r=wordmark.getBoundingClientRect(),red=[],white=[];
-  const surfaces=window.scrollY>0?[...page.querySelectorAll('.swatch i,.board .block')].map(el=>({rect:el.getBoundingClientRect(),dark:luminance(getComputedStyle(el).backgroundColor)<.20})):[];
-  if(window.scrollY>0&&r.width&&r.height){
-   surfaces.forEach(s=>{const b=intersect(r,s.rect);if(b&&s.dark)white.push(b)});
-   page.querySelectorAll('.about-copy p,.ring-label,.board-heading,.labels,.shade-controls').forEach(el=>{
-    const bounds=intersect(r,el.getBoundingClientRect());
-    if(!bounds||el.closest('[aria-hidden="true"],[hidden]'))return;
-    const clipped=el.closest('.about-clip,.labels');
-    const visible=clipped?intersect(bounds,clipped.getBoundingClientRect()):bounds;
-    if(!visible)return;
-    const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
-    for(let node=walker.nextNode();node;node=walker.nextNode()){
-     if(!node.textContent.trim())continue;
-     const range=document.createRange();range.selectNodeContents(node);
-     for(const line of range.getClientRects()){const b=intersect(visible,line);if(b)red.push(b)}
-    }
-   });
-  }
-  // Keep the small icon as one legible shape rather than splitting its fill.
-  const icon=info.querySelector('span').getBoundingClientRect();
-  const iconArea=icon.width*icon.height;
-  let darkArea=0,lightArea=0;
-  surfaces.forEach(s=>{const b=intersect(icon,s.rect);if(b){const area=(b.right-b.left)*(b.bottom-b.top);if(s.dark)darkArea+=area;else lightArea+=area}});
-  info.classList.toggle('over-dark-swatch',iconArea>0&&darkArea>iconArea/2);
-  info.classList.toggle('over-light-swatch',iconArea>0&&lightArea>iconArea/2);
-  draw(accent,red,r);draw(light,white,r);
-  suffixes.forEach(el=>{
-   const rect=el.getBoundingClientRect(),white=[],black=[];
-   surfaces.forEach(s=>{const b=intersect(rect,s.rect);if(b)(s.dark?white:black).push(b)});
-   draw(el.querySelector('.logo-ink-light'),white,rect);draw(el.querySelector('.logo-ink-dark'),black,rect);
+  const scrolled=window.scrollY>1;
+  document.querySelector('.site-masthead').classList.toggle('is-scrolled',scrolled);
+  const surfaces=scrolled?[...page.querySelectorAll('.swatch i,.board .block:not(.drag-removed),.board .drop-slot.active')].map(el=>({rect:el.getBoundingClientRect(),dark:luminance(getComputedStyle(el).backgroundColor)<.20&&getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)'})):[];
+  const darkSurfaces=surfaces.filter(s=>s.dark);
+  [wordmark,...suffixes].forEach(el=>{
+   const rect=el.getBoundingClientRect(),white=[];
+   darkSurfaces.forEach(s=>{const b=intersect(rect,s.rect);if(b)white.push(b)});
+   draw(el.querySelector('.logo-ink-light'),white,rect);
+   const secondary=el.querySelector('.logo-ink-accent,.logo-ink-dark');if(secondary)secondary.style.visibility='hidden';
   });
+  // The info symbol switches as a whole rather than splitting its small glyph.
+  const icon=info.querySelector('span').getBoundingClientRect(),area=icon.width*icon.height;
+  let darkArea=0;darkSurfaces.forEach(s=>{const b=intersect(icon,s.rect);if(b)darkArea+=(b.right-b.left)*(b.bottom-b.top)});
+  info.classList.toggle('over-dark-swatch',scrolled&&area>0&&darkArea>area/2);
+  info.classList.remove('over-light-swatch');
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
  sync();

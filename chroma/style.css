@@ -70,7 +70,7 @@ body{background:#fff}
 .about-inline.is-open{grid-template-rows:1fr;opacity:1}
 .about-clip{min-height:0;overflow:hidden}
 .about-copy{padding:16px 0 32px;font-size:16px;line-height:1.65;text-align:right;color:#41413f}
-.about-copy p{max-width:49ch;margin:0 0 14px auto;text-wrap:balance}
+.about-copy p{font:inherit;color:inherit;max-width:49ch;margin:0 0 14px auto;text-wrap:balance}
 .about-copy p:last-child{margin-bottom:0}
 .about-copy a{text-decoration:underline;text-underline-offset:3px}
 .chroma-surface .palette{padding-top:28px;padding-bottom:25px}

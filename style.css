@@ -281,7 +281,7 @@ html.logo-transition-entry #homeWordmark{animation:none}
   position:fixed;inset:0 0 auto;z-index:5;height:var(--home-header-height);
   display:flex;align-items:center;padding:0 var(--page-margin);
   background:transparent;pointer-events:none;opacity:0;visibility:hidden;
-  transition:opacity 280ms cubic-bezier(.22,.61,.36,1),visibility 0s linear 280ms;
+  transition:none;
 }
 .compact-wordmark{
   position:relative;display:block;padding:0;border:0;background:none;
@@ -291,9 +291,9 @@ html.logo-transition-entry #homeWordmark{animation:none}
 }
 .compact-wordmark:focus-visible{outline:1px solid var(--muted);outline-offset:4px}
 @media(hover:hover) and (pointer:fine){.compact-wordmark{cursor:url("cursor.svg") 22 22,auto}}
-html.compact-visible .compact-masthead{opacity:1;visibility:visible;transition-delay:0s}
+html.compact-visible .compact-masthead{opacity:1;visibility:visible;transition:opacity 280ms cubic-bezier(.22,.61,.36,1)}
 html.compact-visible .compact-wordmark{pointer-events:auto;view-transition-name:ria-logo}
-html.compact-visible #homeWordmark{view-transition-name:none}
+html.compact-visible #homeWordmark{view-transition-name:none;visibility:hidden}
 .compact-ink{
   position:absolute;inset:0;pointer-events:none;visibility:hidden;
   color:var(--accent);white-space:nowrap;font:inherit;letter-spacing:inherit;word-spacing:inherit;

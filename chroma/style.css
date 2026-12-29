@@ -148,13 +148,14 @@ html{scrollbar-gutter:stable}
 /* The header stays transparent; all contrast ink is anchored to the same wordmark. */
 .site-masthead{background:transparent}
 #backPortfolio{position:relative;display:block;white-space:nowrap;transition:none}
-#backPortfolio .logo-ink{position:absolute;inset:0;white-space:nowrap;pointer-events:none;visibility:hidden;clip-path:inset(100%);-webkit-clip-path:inset(100%);font:inherit;letter-spacing:inherit;word-spacing:inherit}
+.masthead-lockup .logo-ink{position:absolute;inset:0;white-space:nowrap;pointer-events:none;visibility:hidden;clip-path:inset(100%);-webkit-clip-path:inset(100%);font:inherit;letter-spacing:inherit;word-spacing:inherit}
 #backPortfolio .logo-ink-accent{color:#C83B35}
-#backPortfolio .logo-ink-light{color:#fff}
+.masthead-lockup .logo-ink-light{color:#fff}
+.masthead-lockup .logo-ink-dark{color:#111}
 #backPortfolio:focus-visible .logo-ink{visibility:hidden!important}
 @media(hover:hover) and (pointer:fine){#backPortfolio:hover .logo-ink{visibility:hidden!important}}
 @media(hover:none),(pointer:coarse){#backPortfolio:hover:not(:focus-visible){color:#111}}
-@media(forced-colors:active){#backPortfolio .logo-ink{display:none}}
+@media(forced-colors:active){.masthead-lockup .logo-ink{display:none}}
 /* More even mobile rhythm: breathing room for labels, less dead space before palette. */
 @media(max-width:700px){
  .chroma-surface .palette{padding-top:22px;padding-bottom:0}
@@ -219,3 +220,6 @@ html{scrollbar-gutter:stable}
 
 /* Match the mobile masthead and composition section gaps. */
 @media(max-width:700px){.chroma-surface .shell{padding-top:16px}.chroma-surface .work{padding-top:16px}}
+
+/* Keep slash and title optically aligned with the name and readable over colored surfaces. */
+.masthead-lockup .masthead-slash,.masthead-lockup .wordmark{position:relative;font-size:var(--masthead-type-size);line-height:1;white-space:nowrap}

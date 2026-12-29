@@ -10,6 +10,7 @@ info.addEventListener('click',()=>{
  const wordmark=document.getElementById('backPortfolio');
  const accent=wordmark.querySelector('.logo-ink-accent'),light=wordmark.querySelector('.logo-ink-light');
  const page=document.getElementById('chromaPage');
+ const suffixes=[document.querySelector('.masthead-slash'),document.getElementById('chromaTitle')];
  let frame=0;
  function luminance(color){
   const rgb=color.match(/[\d.]+/g)?.slice(0,3).map(Number);if(!rgb||rgb.length!==3)return 1;
@@ -32,11 +33,9 @@ info.addEventListener('click',()=>{
  function sync(){
   frame=0;
   const r=wordmark.getBoundingClientRect(),red=[],white=[];
+  const surfaces=window.scrollY>0?[...page.querySelectorAll('.swatch i,.board .block')].map(el=>({rect:el.getBoundingClientRect(),dark:luminance(getComputedStyle(el).backgroundColor)<.20})):[];
   if(window.scrollY>0&&r.width&&r.height){
-   page.querySelectorAll('.swatch i,.board .block').forEach(el=>{
-    const b=intersect(r,el.getBoundingClientRect());
-    if(b&&luminance(getComputedStyle(el).backgroundColor)<.20)white.push(b);
-   });
+   surfaces.forEach(s=>{const b=intersect(r,s.rect);if(b&&s.dark)white.push(b)});
    page.querySelectorAll('.about-copy p,.ring-label,.board-heading,.labels,.palette-controls').forEach(el=>{
     const bounds=intersect(r,el.getBoundingClientRect());
     if(!bounds||el.closest('[aria-hidden="true"],[hidden]'))return;
@@ -52,13 +51,18 @@ info.addEventListener('click',()=>{
    });
   }
   draw(accent,red,r);draw(light,white,r);
+  suffixes.forEach(el=>{
+   const rect=el.getBoundingClientRect(),white=[],black=[];
+   surfaces.forEach(s=>{const b=intersect(rect,s.rect);if(b)(s.dark?white:black).push(b)});
+   draw(el.querySelector('.logo-ink-light'),white,rect);draw(el.querySelector('.logo-ink-dark'),black,rect);
+  });
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
  sync();
  window.addEventListener('scroll',schedule,{passive:true});
  window.addEventListener('resize',schedule);
  window.addEventListener('pageshow',sync);
- window.addEventListener('pageswap',()=>{accent.style.visibility='hidden';light.style.visibility='hidden'});
+ window.addEventListener('pageswap',()=>{document.querySelectorAll('.masthead-lockup .logo-ink').forEach(el=>el.style.visibility='hidden')});
  document.addEventListener('chroma:palettechange',schedule);
  document.fonts?.ready.then(schedule);
  if('ResizeObserver' in window){const observer=new ResizeObserver(schedule);observer.observe(page);observer.observe(wordmark)}

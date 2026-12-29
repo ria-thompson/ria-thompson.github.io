@@ -316,9 +316,12 @@ body { padding-top: 0; }
 .cue-link {
   display: inline-flex;
   align-items: center;
+  vertical-align: baseline;
   gap: 5px;
 }
 .link-cue {
+  display: block;
+  align-self: center;
   flex: none;
   pointer-events: none;
   color: var(--muted);
@@ -376,7 +379,7 @@ body { padding-top: 0; }
 /* Keep both confirmation icons in one space so they can crossfade smoothly. */
 .intro .email-copy{gap:0}
 .email-cue-stack{
-  position:relative;display:inline-block;flex:none;width:15px;height:15px;
+  position:relative;display:inline-block;align-self:center;flex:none;width:15px;height:15px;
   margin-left:3px;overflow:hidden;
   transition:width 420ms cubic-bezier(.22,.61,.36,1),margin-left 420ms cubic-bezier(.22,.61,.36,1);
 }

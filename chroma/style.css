@@ -135,36 +135,26 @@ html{scrollbar-gutter:stable}
   .chroma-surface .palette{padding-top:34px;padding-bottom:41px}
 }
 
-/* Equal scale, distinct type voice for the project name. */
+/* Same optical scale and font metrics for the name and project title. */
 .masthead-lockup .wordmark{
-  font-family:Arial,Helvetica,sans-serif;
-  font-stretch:normal;
+  font-family:Archivo,Arial,sans-serif;
+  font-stretch:125%;
   font-size:var(--masthead-type-size);
   font-weight:400;
-  letter-spacing:-.045em;
+  letter-spacing:-.055em;
   line-height:1;
   -webkit-font-smoothing:antialiased;
 }
-/* Two composited ink layers, without a solid header background. */
+/* The header stays transparent; all contrast ink is anchored to the same wordmark. */
 .site-masthead{background:transparent}
-.chroma-ink{display:none;position:sticky;top:0;height:0;overflow:visible;pointer-events:none}
-.chroma-ink-inner{height:var(--header-height);padding:0 var(--page-gutter);display:flex;align-items:center}
-.chroma-ink .portfolio-title{color:inherit;view-transition-name:none}
-.chroma-ink.ink-difference{z-index:11;color:#fff;mix-blend-mode:difference}
-.chroma-ink.ink-accent{z-index:12;color:#C83B35;mix-blend-mode:darken}
-@supports (mix-blend-mode:difference) and (mix-blend-mode:darken){
- html.ink-active .chroma-ink{display:block}
- html.ink-active #backPortfolio{color:transparent}
- html.ink-active:has(#backPortfolio:hover) .chroma-ink,
- html.ink-active:has(#backPortfolio:focus-visible) .chroma-ink{display:none}
- html.ink-active #backPortfolio:hover,html.ink-active #backPortfolio:focus-visible{color:#C83B35}
-}
-html.ink-over-palette #backPortfolio{color:#111;text-shadow:none}
-@media(forced-colors:active){
- html.ink-active .chroma-ink{display:none}
- html.ink-active #backPortfolio{color:CanvasText}
-}
-
+#backPortfolio{position:relative;display:block;white-space:nowrap;transition:none}
+#backPortfolio .logo-ink{position:absolute;inset:0;white-space:nowrap;pointer-events:none;visibility:hidden;clip-path:inset(100%);-webkit-clip-path:inset(100%);font:inherit;letter-spacing:inherit;word-spacing:inherit}
+#backPortfolio .logo-ink-accent{color:#C83B35}
+#backPortfolio .logo-ink-light{color:#fff}
+#backPortfolio:focus-visible .logo-ink{visibility:hidden!important}
+@media(hover:hover) and (pointer:fine){#backPortfolio:hover .logo-ink{visibility:hidden!important}}
+@media(hover:none),(pointer:coarse){#backPortfolio:hover:not(:focus-visible){color:#111}}
+@media(forced-colors:active){#backPortfolio .logo-ink{display:none}}
 /* More even mobile rhythm: breathing room for labels, less dead space before palette. */
 @media(max-width:700px){
  .chroma-surface .palette{padding-top:22px;padding-bottom:0}
@@ -188,11 +178,6 @@ html.ink-over-palette #backPortfolio{color:#111;text-shadow:none}
  .masthead-lockup,.masthead-inner{gap:4px}
 }
 
-/* No shadow: a clipped white copy of the wordmark follows dark color surfaces. */
-#contrastInk{position:fixed;inset:0;z-index:13;pointer-events:none;overflow:hidden}
-.contrast-clip{position:absolute;overflow:hidden;pointer-events:none}
-.contrast-clip .portfolio-title{position:absolute;white-space:nowrap;color:white;view-transition-name:none;text-shadow:none}
-@media(forced-colors:active){#contrastInk{display:none}}
 /* Intentionally separate the explanation from the rings, with a tighter palette gap. */
 @media(max-width:700px){
  .about-copy{padding-bottom:36px}
@@ -217,12 +202,12 @@ html.ink-over-palette #backPortfolio{color:#111;text-shadow:none}
 @media(max-width:350px){.palette-controls{gap:5px}.palette-control{width:34px}}
 @media(prefers-reduced-motion:reduce){.divider-handle:after{transition:none}}
 /* The external cue appears only when a fine-pointer user interacts with the link. */
-.about-cue{display:inline-flex;align-items:baseline;gap:0}
-.about-external{width:0;height:15px;opacity:0;flex:none;overflow:hidden;margin-left:0;transition:width .22s ease,margin-left .22s ease,opacity .18s ease}
+.about-cue{display:inline-flex;align-items:center;gap:0;vertical-align:baseline;white-space:nowrap}
+.about-external{display:block;align-self:center;width:0;height:15px;opacity:0;flex:none;overflow:hidden;margin-left:0;transition:width .22s ease,margin-left .22s ease,opacity .18s ease}
 @media(hover:hover) and (pointer:fine){
  .about-cue:hover .about-external,.about-cue:focus-visible .about-external{width:15px;margin-left:4px;opacity:1}
 }
-@media(max-width:600px),(hover:none) and (pointer:coarse){.about-cue{display:inline}.about-external{display:none}}
+@media(max-width:600px),(hover:none) and (pointer:coarse){.about-cue{display:inline;white-space:normal}.about-external{display:none}}
 @media(prefers-reduced-motion:reduce){.about-external{transition:none}}
 
 /* iOS/Android: keep native text selection and long-press callouts off the canvas. */

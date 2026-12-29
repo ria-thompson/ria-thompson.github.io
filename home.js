@@ -1,11 +1,14 @@
 (() => {
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const mobile = matchMedia('(max-width: 600px)');
+  const supportsInk=CSS.supports('mix-blend-mode','difference')&&CSS.supports('mix-blend-mode','darken');
+  let departing=false;
   let frame = 0;
   function sync() {
     frame = 0;
-    if (reduced.matches || mobile.matches) {
+    if(departing)return;
+    root.classList.toggle('ink-active',supportsInk&&window.scrollY>0);
+    if (reduced.matches) {
       root.style.removeProperty('--home-progress');
       return;
     }
@@ -15,9 +18,19 @@
   function schedule() { if (!frame) frame = requestAnimationFrame(sync); }
   sync();
   window.addEventListener('scroll', schedule, {passive:true});
-  window.addEventListener('pageshow', sync);
+  window.addEventListener('pageshow', () => {departing=false;root.classList.remove('chroma-departure');sync()});
+  window.addEventListener('pageswap',()=>root.classList.remove('ink-active'));
   reduced.addEventListener('change', sync);
-  mobile.addEventListener('change', sync);
+  const project=document.querySelector('.projects a[href="chroma/"]');
+  project?.addEventListener('click',e=>{
+    if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||reduced.matches||window.scrollY>=160||departing)return;
+    e.preventDefault();
+    departing=true;
+    root.classList.remove('ink-active');
+    root.classList.add('chroma-departure');
+    root.style.setProperty('--home-progress','1');
+    setTimeout(()=>location.assign(project.href),240);
+  });
 })();
 
 (() => {

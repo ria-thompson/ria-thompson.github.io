@@ -107,9 +107,8 @@ body{background:#fff}
 ::view-transition-new(root){animation:250ms ease-out both chroma-fade-in}
 @media(prefers-reduced-motion:reduce){.about-inline{transition:none}::view-transition-old(root),::view-transition-new(root){animation-duration:0s}}
 
-::view-transition-group(ria-logo) { animation: none; }
-::view-transition-old(ria-logo) { display: none; }
-::view-transition-new(ria-logo) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(ria-logo) { animation-duration: 300ms; animation-timing-function: cubic-bezier(.22,.72,.23,1); }
+::view-transition-old(ria-logo), ::view-transition-new(ria-logo) { animation-duration: 300ms; mix-blend-mode: normal; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(ria-logo), ::view-transition-old(ria-logo), ::view-transition-new(ria-logo) { animation-duration: 0s; }
 }
@@ -134,4 +133,34 @@ html{scrollbar-gutter:stable}
 /* Add 16px to each mobile section gap without changing desktop layout. */
 @media(max-width:700px){
   .chroma-surface .palette{padding-top:34px;padding-bottom:41px}
+}
+
+/* Match the name and project wordmark optically, including the stretched face. */
+.masthead-lockup .wordmark{
+  font-family:Archivo,Arial,sans-serif;
+  font-stretch:125%;
+  font-size:var(--masthead-type-size);
+  font-weight:400;
+  letter-spacing:-.055em;
+  line-height:1;
+  -webkit-font-smoothing:antialiased;
+}
+/* Two composited ink layers, without a solid header background. */
+.site-masthead{background:transparent}
+.chroma-ink{display:none;position:sticky;top:0;height:0;overflow:visible;pointer-events:none}
+.chroma-ink-inner{height:var(--header-height);padding:0 var(--page-gutter);display:flex;align-items:center}
+.chroma-ink .portfolio-title{color:inherit;view-transition-name:none}
+.chroma-ink.ink-difference{z-index:11;color:#fff;mix-blend-mode:difference}
+.chroma-ink.ink-accent{z-index:12;color:#C83B35;mix-blend-mode:darken}
+@supports (mix-blend-mode:difference) and (mix-blend-mode:darken){
+ html.ink-active .chroma-ink{display:block}
+ html.ink-active #backPortfolio{color:transparent}
+ html.ink-active:has(#backPortfolio:hover) .chroma-ink,
+ html.ink-active:has(#backPortfolio:focus-visible) .chroma-ink{display:none}
+ html.ink-active #backPortfolio:hover,html.ink-active #backPortfolio:focus-visible{color:#C83B35}
+}
+html.ink-over-palette #backPortfolio{color:#111;text-shadow:0 0 2px #fff,0 0 2px #fff}
+@media(forced-colors:active){
+ html.ink-active .chroma-ink{display:none}
+ html.ink-active #backPortfolio{color:CanvasText}
 }

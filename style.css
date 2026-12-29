@@ -267,7 +267,7 @@ a:focus-visible {
 /* The logo shrinks on scroll, but never below Chroma's shared header size. */
 :root {
   --home-header-height: 90px;
-  --home-logo-size: 50px;
+  --home-logo-size: 36px;
   --home-logo-large: var(--size-wordmark);
   --home-logo-top: 48px;
   --home-progress: 0;
@@ -311,3 +311,44 @@ body { padding-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(ria-logo), ::view-transition-old(ria-logo), ::view-transition-new(ria-logo) { animation-duration: 0s; }
 }
+
+/* Small destination and copy cues, using one rounded line treatment. */
+.cue-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.link-cue {
+  flex: none;
+  pointer-events: none;
+  color: var(--muted);
+  opacity: 1;
+  transition: opacity 220ms ease, color 300ms ease, transform 220ms cubic-bezier(.22,.61,.36,1);
+}
+.cue-link:hover .link-cue,.cue-link:focus-visible .link-cue { color: var(--accent); }
+.intro .cue-link { gap: 3px; }
+.email-copy {
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-color: #A4A2A0;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 350ms ease,text-decoration-color 300ms ease;
+}
+.email-copy:hover,.email-copy:focus-visible {color:var(--accent);text-decoration-color:var(--accent)}
+.email-copy:focus-visible{outline:1px solid var(--muted);outline-offset:4px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cue-copied{display:none}
+.email-copy[data-copied="true"] .cue-copy{display:none}
+.email-copy[data-copied="true"] .cue-copied{display:block;opacity:1;color:var(--accent)}
+@media (hover: hover) and (pointer: fine) {
+  .link-cue { opacity:0; }
+  .cue-internal { transform:translateX(-5px); }
+  .cue-link:hover .link-cue,.cue-link:focus-visible .link-cue { opacity:1;transform:translateX(0); }
+  .email-copy { cursor:url("cursor.svg") 22 22,auto; }
+}
+@media(prefers-reduced-motion:reduce){.link-cue{transition:none;transform:none}}

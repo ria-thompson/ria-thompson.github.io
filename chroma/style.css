@@ -56,7 +56,7 @@ body{background:#fff}
 .site-masthead{position:sticky;top:0;z-index:10;height:var(--header-height);padding:0 var(--page-gutter);display:block;background:#fff}
 .masthead-inner{height:100%;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .masthead-lockup{display:flex;align-items:center;gap:12px;white-space:nowrap;min-width:0}
-.portfolio-title{font-family:Archivo,Arial,sans-serif;font-stretch:125%;font-weight:400;font-size:50px;letter-spacing:-.055em;word-spacing:-.08em;line-height:1;color:#111111;-webkit-font-smoothing:antialiased}
+.portfolio-title{font-family:Archivo,Arial,sans-serif;font-stretch:125%;font-weight:400;font-size:36px;letter-spacing:-.055em;word-spacing:-.08em;line-height:1;color:#111111;-webkit-font-smoothing:antialiased}
 .portfolio-title strong{font-weight:900;letter-spacing:-.024em}
 .portfolio-title{view-transition-name:ria-logo}
 .masthead-slash{font-size:24px;line-height:1;color:#bcbcb7;font-weight:400}
@@ -118,3 +118,11 @@ html{scrollbar-gutter:stable}
 .portfolio-title,.about-copy a{transition:color 350ms ease,text-decoration-color 300ms ease}
 .portfolio-title:hover,.portfolio-title:focus-visible,.about-copy a:hover,.about-copy a:focus-visible{color:#C83B35;text-decoration-color:#C83B35}
 @media(prefers-reduced-motion:reduce){.portfolio-title,.about-copy a{transition:none}}
+
+/* Reuse the portfolio's original red cursor for the entire Chroma surface. */
+@media (hover:hover) and (pointer:fine) {
+  body,a,button{cursor:url("../cursor.svg") 22 22,auto}
+  .swatch,.block{cursor:url("../cursor.svg") 22 22,grab}
+  .swatch:active,.block:active{cursor:url("../cursor.svg") 22 22,grabbing}
+  .divider-handle{cursor:url("../cursor.svg") 22 22,ew-resize}
+}

@@ -36,7 +36,7 @@ info.addEventListener('click',()=>{
   const surfaces=window.scrollY>0?[...page.querySelectorAll('.swatch i,.board .block')].map(el=>({rect:el.getBoundingClientRect(),dark:luminance(getComputedStyle(el).backgroundColor)<.20})):[];
   if(window.scrollY>0&&r.width&&r.height){
    surfaces.forEach(s=>{const b=intersect(r,s.rect);if(b&&s.dark)white.push(b)});
-   page.querySelectorAll('.about-copy p,.ring-label,.board-heading,.labels,.palette-controls').forEach(el=>{
+   page.querySelectorAll('.about-copy p,.ring-label,.board-heading,.labels,.shade-controls').forEach(el=>{
     const bounds=intersect(r,el.getBoundingClientRect());
     if(!bounds||el.closest('[aria-hidden="true"],[hidden]'))return;
     const clipped=el.closest('.about-clip,.labels');

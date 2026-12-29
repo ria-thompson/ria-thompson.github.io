@@ -8,7 +8,7 @@ const rings=[
 const colors=rings.flatMap(r=>r.colors.map(([name,hex])=>({name,hex,ring:r.n})));
 let palette=[{...colors.find(c=>c.name==='Olive'),weight:70},{...colors.find(c=>c.name==='Pink'),weight:30}];
 let selected=null,drag=null,resize=null,toastTimer,suppressClickUntil=0,autoFrame=0;
-const board=$('board'),labels=$('labels'),zone=$('removeZone'),controls=$('paletteControls');
+const board=$('board'),labels=$('labels'),controls=$('paletteControls'),shade=$('shadeRange');
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2300)}
 function normalize(){if(!palette.length)return;const total=palette.reduce((s,c)=>s+c.weight,0);palette.forEach(c=>c.weight=c.weight/total*100)}
 function add(color,index=palette.length){
@@ -23,7 +23,7 @@ function add(color,index=palette.length){
 }
 function remove(hex){palette=palette.filter(c=>c.hex!==hex);if(selected===hex)selected=null;normalize();render()}
 function move(from,to){if(from<0||from>=palette.length)return;const [item]=palette.splice(from,1);if(to>from)to--;palette.splice(Math.max(0,Math.min(palette.length,to)),0,item);render()}
-function toggle(c){if(palette.some(p=>p.hex===c.hex))remove(c.hex);else add(c)}
+function toggle(c){if(palette.some(p=>p.hex===c.hex))choose(c.hex);else add(c)}
 function choose(hex){selected=selected===hex?null:hex;syncSelection();renderControls()}
 function syncSelection(){board.querySelectorAll('.block').forEach((b,i)=>{const on=palette[i]?.hex===selected;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});labels.querySelectorAll('.label-pick').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===selected)))}
 function renderRings(){
@@ -35,8 +35,8 @@ function renderBoard(){
  board.classList.toggle('empty',!palette.length);board.innerHTML='';
  if(!palette.length){board.innerHTML='<span class="empty-message">Select a color</span>';return}
  let pos=0;palette.forEach((c,i)=>{
-  const el=document.createElement('button');el.className='block';el.style.background=c.hex;el.style.width=c.weight+'%';el.dataset.index=i;el.setAttribute('aria-label',c.name+', '+Math.round(c.weight)+' percent. Select or drag to reorder.');
-  el.addEventListener('pointerdown',e=>startDrag(e,'board',c,el,i));
+  const el=document.createElement('button');el.className='block';el.style.background=displayHex(c);el.style.width=c.weight+'%';el.style.setProperty('--weight',c.weight);el.dataset.index=i;el.setAttribute('aria-label',c.name+', '+Math.round(c.weight)+' percent. Select or drag to reorder.');
+  el.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')startDrag(e,'board',c,el,i)});
   el.addEventListener('click',()=>{if(Date.now()>suppressClickUntil)choose(c.hex)});
   el.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&i>0){e.preventDefault();move(i,i-1);board.querySelectorAll('.block')[i-1]?.focus()}else if(e.key==='ArrowRight'&&i<palette.length-1){e.preventDefault();move(i,i+2);board.querySelectorAll('.block')[i+1]?.focus()}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove(c.hex)}});
   board.appendChild(el);pos+=c.weight;
@@ -53,63 +53,99 @@ function percentages(){
 }
 function renderLabels(){
  const values=percentages();
- labels.innerHTML=palette.map((c,i)=>'<div class="label"><button class="label-pick" data-color="'+c.hex+'" aria-label="Adjust '+c.name+'" aria-pressed="'+(selected===c.hex)+'"><i style="background:'+c.hex+'"></i><span class="label-text"><strong>'+c.name+'</strong><span class="meta">Ring '+Number(c.ring)+'<span class="percentage is-hidden">'+values[i]+'%</span></span></span></button><button class="remove" data-color="'+c.hex+'" aria-label="Remove '+c.name+'" title="Remove '+c.name+'">×</button></div>').join('');
+ labels.innerHTML=palette.map((c,i)=>'<div class="label"><button class="label-pick" data-color="'+c.hex+'" aria-label="Adjust '+c.name+'" aria-pressed="'+(selected===c.hex)+'"><i style="background:'+displayHex(c)+'"></i><span class="label-text"><strong>'+c.name+'</strong><span class="meta">Ring '+Number(c.ring)+'<span class="percentage is-hidden">'+values[i]+'%</span></span></span></button><button class="remove" data-color="'+c.hex+'" aria-label="Remove '+c.name+'" title="Remove '+c.name+'"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>').join('');
  labels.querySelectorAll('.remove').forEach(b=>b.onclick=()=>remove(b.dataset.color));
  labels.querySelectorAll('.label-pick').forEach(b=>b.onclick=()=>choose(b.dataset.color));
 }
 function updateLabels(show=false){const values=percentages();labels.querySelectorAll('.percentage').forEach((p,i)=>{p.textContent=values[i]+'%';p.classList.toggle('is-hidden',!show)})}
 function selectedIndex(){return palette.findIndex(c=>c.hex===selected)}
+function displayHex(c,tone=c.tone||0){
+ const n=parseInt(c.hex.slice(1),16),t=Math.abs(tone)/100,dest=tone<0?255:0;
+ return '#'+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v+(dest-v)*t).toString(16).padStart(2,'0')).join('');
+}
+function haptic(){try{navigator.vibrate?.(9)}catch{}}
 function renderControls(){
- const i=selectedIndex(),focused=document.activeElement?.id;
- controls.hidden=i<0;if(i<0){controls.innerHTML='';return}
- controls.innerHTML='<span class="control-name">'+palette[i].name+'</span><button class="palette-control" id="controlLess" aria-label="Decrease proportion">−</button><span class="control-value">'+percentages()[i]+'%</span><button class="palette-control" id="controlMore" aria-label="Increase proportion">+</button><button class="palette-control" id="controlLeft" aria-label="Move color left">←</button><button class="palette-control" id="controlRight" aria-label="Move color right">→</button>';
- $('controlLess').onclick=()=>adjustSelected(-5);$('controlMore').onclick=()=>adjustSelected(5);$('controlLeft').onclick=()=>move(selectedIndex(),selectedIndex()-1);$('controlRight').onclick=()=>move(selectedIndex(),selectedIndex()+2);
- syncControls();if(focused?.startsWith('control')&&$(focused)&&!$(focused).disabled)$(focused).focus({preventScroll:true});
+ const c=palette[selectedIndex()];controls.classList.toggle('is-open',!!c);controls.inert=!c;controls.setAttribute('aria-hidden',String(!c));
+ if(!c)return;
+ $('shadeName').textContent=c.name;shade.value=c.tone||0;
+ shade.setAttribute('aria-label','Adjust '+c.name+' tone');
+ shade.style.setProperty('--light',displayHex(c,-20));shade.style.setProperty('--base',c.hex);shade.style.setProperty('--deep',displayHex(c,20));
+ shade.setAttribute('aria-valuetext',toneText(+shade.value));$('shadeReset').disabled=+shade.value===0;
 }
-function syncControls(){const i=selectedIndex();if(i<0||controls.hidden)return;const c=palette[i],neighbor=palette[i<palette.length-1?i+1:i-1];controls.querySelector('.control-value').textContent=percentages()[i]+'%';$('controlLess').disabled=!neighbor||c.weight<=8.001;$('controlMore').disabled=!neighbor||neighbor.weight<=8.001;$('controlLeft').disabled=i===0;$('controlRight').disabled=i===palette.length-1}
-function adjustSelected(delta){
- const i=selectedIndex();if(i<0||palette.length<2)return;
- if(i<palette.length-1)changeBoundary(i,palette[i].weight+delta);else changeBoundary(i-1,palette[i-1].weight-delta);
- updateSizes(false);
+function toneText(v){return v===0?'Original color':Math.abs(v)+'% '+(v<0?'lighter':'deeper')}
+function setTone(v){
+ const c=palette[selectedIndex()];if(!c)return;const previous=c.tone||0;c.tone=v;
+ if(Math.round(previous/5)!==Math.round(v/5)||v===0&&previous!==0)haptic();
+ const i=selectedIndex();board.querySelectorAll('.block')[i].style.background=displayHex(c);labels.querySelectorAll('.label i')[i].style.background=displayHex(c);
+ shade.setAttribute('aria-valuetext',toneText(v));$('shadeReset').disabled=v===0;document.dispatchEvent(new Event('chroma:palettechange'));
 }
+shade.addEventListener('input',()=>setTone(+shade.value));$('shadeReset').onclick=()=>{shade.value=0;setTone(0)};
 function render(){syncRings();renderBoard();renderLabels();syncSelection();renderControls();$('reset').disabled=!palette.length;document.dispatchEvent(new Event('chroma:palettechange'))}
-function updateSizes(show=!!resize){let pos=0;board.querySelectorAll('.block').forEach((el,i)=>{const c=palette[i];el.style.width=c.weight+'%';el.setAttribute('aria-label',c.name+', '+Math.round(c.weight)+' percent. Select or drag to reorder.')});board.querySelectorAll('.divider-handle').forEach((el,i)=>{pos+=palette[i].weight;el.style.left=pos+'%';el.setAttribute('aria-valuenow',Math.round(palette[i].weight));el.setAttribute('aria-valuemax',Math.round(palette[i].weight+palette[i+1].weight-8))});updateLabels(show);syncControls();document.dispatchEvent(new Event('chroma:palettechange'))}
-function inside(el,x,y){const r=el.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom}
-function insertion(x){const blocks=[...board.querySelectorAll('.block')];let i=blocks.findIndex(b=>x<(b.getBoundingClientRect().left+b.getBoundingClientRect().right)/2);return i<0?blocks.length:i}
-function marker(index){let pos=palette.slice(0,index).reduce((s,c)=>s+c.weight,0);let el=board.querySelector('.insert');if(!el){el=document.createElement('i');el.className='insert';board.appendChild(el)}el.style.left=pos+'%'}
-function startDrag(e,type,color,el,index){if(e.button!==0||drag||resize)return;drag={id:e.pointerId,type,color,el,index,x:e.clientX,y:e.clientY,moved:false,touch:e.pointerType==='touch',started:Date.now()};el.setPointerCapture(e.pointerId)}
+function updateSizes(show=!!resize){let pos=0;board.querySelectorAll('.block').forEach((el,i)=>{const c=palette[i];el.style.width=c.weight+'%';el.style.setProperty('--weight',c.weight);el.setAttribute('aria-label',c.name+', '+Math.round(c.weight)+' percent. Select or drag to reorder.')});board.querySelectorAll('.divider-handle').forEach((el,i)=>{pos+=palette[i].weight;el.style.left=pos+'%';el.setAttribute('aria-valuenow',Math.round(palette[i].weight));el.setAttribute('aria-valuemax',Math.round(palette[i].weight+palette[i+1].weight-8))});updateLabels(show);document.dispatchEvent(new Event('chroma:palettechange'))}
+function openGaps(){
+ board.classList.add('dropping');
+ const blocks=[...board.querySelectorAll('.block')];
+ for(let i=0;i<=blocks.length;i++){const slot=document.createElement('div');slot.className='drop-slot';slot.dataset.slot=i;slot.setAttribute('aria-hidden','true');if(blocks[i])board.insertBefore(slot,blocks[i]);else board.appendChild(slot)}
+}
+function startDrag(e,type,color,el,index){
+ if(e.button!==0||drag||resize)return;drag={id:e.pointerId,type,color,el,index,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false,touch:false,target:null};
+ try{el.setPointerCapture(e.pointerId)}catch{}
+}
+function activateDrag(){
+ if(!drag||drag.moved)return;drag.moved=true;
+ const ghost=document.createElement('div');ghost.className='drag-ghost';ghost.style.background=displayHex(palette.find(c=>c.hex===drag.color.hex)||drag.color);document.body.appendChild(ghost);drag.ghost=ghost;
+ drag.el.classList.add('moving');openGaps();if(drag.touch)haptic();refreshDrop();autoFrame=requestAnimationFrame(autoScroll);
+}
 function refreshDrop(){
- if(!drag?.moved)return;
- const {lastX:x,lastY:y}=drag;drag.ghost.style.left=x+'px';drag.ghost.style.top=(y-(drag.touch?36:15))+'px';
- const inBoard=inside(board,x,y);board.classList.toggle('target',inBoard);zone.classList.toggle('target',!zone.hidden&&inside(zone,x,y));
- if(inBoard&&palette.length)marker(insertion(x));else board.querySelector('.insert')?.remove();
+ if(!drag?.moved)return;const {lastX:x,lastY:y}=drag;
+ drag.ghost.style.left=x+'px';drag.ghost.style.top=(y-(drag.touch?46:15))+'px';
+ const r=board.getBoundingClientRect(),slots=[...board.querySelectorAll('.drop-slot')];
+ let target=null;
+ if(x>=r.left-12&&x<=r.right+12&&y>=r.top-20&&y<=r.bottom+20){
+  const distances=slots.map(s=>{const p=s.getBoundingClientRect();return Math.abs(x-(p.left+p.right)/2)});
+  target=distances.indexOf(Math.min(...distances));
+  if(drag.target!==null&&distances[drag.target]<=distances[target]+7)target=drag.target;
+ }
+ if(target!==drag.target){if(drag.touch&&target!==null)haptic();drag.target=target;slots.forEach((s,i)=>s.classList.toggle('active',i===target))}
 }
 function autoScroll(){
- autoFrame=0;if(!drag?.moved||drag.touch)return;
- const y=drag.lastY,edge=70,speed=y<edge?-Math.ceil((edge-y)/8):y>innerHeight-edge?Math.ceil((y-innerHeight+edge)/8):0;
+ autoFrame=0;if(!drag?.moved)return;const y=drag.lastY,edge=70,speed=y<edge?-Math.ceil((edge-y)/8):y>innerHeight-edge?Math.ceil((y-innerHeight+edge)/8):0;
  if(speed){window.scrollBy(0,speed);refreshDrop()}
  autoFrame=requestAnimationFrame(autoScroll);
 }
 function dragMove(e){
- if(!drag||drag.id!==e.pointerId)return;
- const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- if(!drag.moved){
-  if(Math.hypot(dx,dy)<7)return;
-  if(drag.touch&&Math.abs(dy)>Math.abs(dx))return;
-  drag.moved=true;const ghost=document.createElement('div');ghost.className='drag-ghost';ghost.style.background=drag.color.hex;document.body.appendChild(ghost);drag.ghost=ghost;
-  if(drag.type==='board'){drag.el.classList.add('moving');if(!drag.touch)zone.hidden=false}
-  if(!drag.touch)autoFrame=requestAnimationFrame(autoScroll);
- }
- if(e.cancelable)e.preventDefault();drag.lastX=e.clientX;drag.lastY=e.clientY;refreshDrop();
+ if(!drag||drag.touch||drag.id!==e.pointerId)return;drag.lastX=e.clientX;drag.lastY=e.clientY;
+ if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;activateDrag()}
+ if(e.cancelable)e.preventDefault();refreshDrop();
 }
-function endDrag(e,cancel=false){
- if(!drag||drag.id!==e.pointerId)return;const d=drag;drag=null;cancelAnimationFrame(autoFrame);autoFrame=0;
- const inBoard=inside(board,e.clientX,e.clientY),inRemove=!zone.hidden&&inside(zone,e.clientX,e.clientY),target=insertion(e.clientX);
- d.ghost?.remove();d.el.classList.remove('moving');board.classList.remove('target');board.querySelector('.insert')?.remove();zone.classList.remove('target');zone.hidden=true;
- if(!d.moved||cancel){if(d.touch&&Date.now()-d.started>350)suppressClickUntil=Date.now()+350;return}suppressClickUntil=Date.now()+350;
- if(d.type==='source'&&inBoard){const index=palette.findIndex(c=>c.hex===d.color.hex);if(index!==-1)move(index,target);else add(d.color,target)}else if(d.type==='board'&&inRemove)remove(d.color.hex);else if(d.type==='board'&&inBoard)move(d.index,target);
+function finishDrag(cancel=false){
+ if(!drag)return;const d=drag;drag=null;clearTimeout(d.timer);cancelAnimationFrame(autoFrame);autoFrame=0;
+ d.ghost?.remove();d.el.classList.remove('moving');board.classList.remove('dropping');board.querySelectorAll('.drop-slot').forEach(s=>s.remove());
+ if(!d.moved)return;suppressClickUntil=Date.now()+400;
+ if(cancel||d.target===null)return;
+ const index=palette.findIndex(c=>c.hex===d.color.hex);
+ if(index>=0)move(index,d.target);else add(d.color,d.target);
+ if(d.touch)haptic();
 }
-document.addEventListener('pointermove',dragMove,{passive:false});document.addEventListener('pointerup',e=>endDrag(e));document.addEventListener('pointercancel',e=>endDrag(e,true));
+document.addEventListener('pointermove',dragMove,{passive:false});
+document.addEventListener('pointerup',e=>{if(drag&&!drag.touch&&drag.id===e.pointerId)finishDrag()});
+document.addEventListener('pointercancel',e=>{if(drag&&!drag.touch&&drag.id===e.pointerId)finishDrag(true)});
+function touchStart(e){
+ if(drag||resize||e.touches.length!==1)return;
+ const el=e.target.closest('.swatch,.block');if(!el)return;
+ const source=el.classList.contains('swatch'),index=source?undefined:Number(el.dataset.index),color=source?colors.find(c=>c.hex===el.dataset.color):palette[index],t=e.changedTouches[0];if(!color)return;
+ drag={id:t.identifier,type:source?'source':'board',color,el,index,x:t.clientX,y:t.clientY,lastX:t.clientX,lastY:t.clientY,moved:false,touch:true,target:null};
+ drag.timer=setTimeout(activateDrag,300);
+}
+[board,$('ringList')].forEach(el=>el.addEventListener('touchstart',touchStart,{passive:true}));
+function matchingTouch(e){return [...e.changedTouches].find(t=>t.identifier===drag?.id)}
+document.addEventListener('touchmove',e=>{
+ if(!drag?.touch)return;const t=matchingTouch(e);if(!t)return;drag.lastX=t.clientX;drag.lastY=t.clientY;
+ if(!drag.moved){if(Math.hypot(t.clientX-drag.x,t.clientY-drag.y)>10){finishDrag(true)}return}
+ if(e.cancelable)e.preventDefault();refreshDrop();
+},{passive:false});
+document.addEventListener('touchend',e=>{if(!drag?.touch||!matchingTouch(e))return;if(drag.moved&&e.cancelable)e.preventDefault();finishDrag()},{passive:false});
+document.addEventListener('touchcancel',e=>{if(drag?.touch&&matchingTouch(e))finishDrag(true)});
 function changeBoundary(i,next){const total=palette[i].weight+palette[i+1].weight;next=Math.max(8,Math.min(total-8,next));palette[i].weight=next;palette[i+1].weight=total-next}
 function startResize(e,i,el){if(e.button!==0||drag||resize)return;e.stopPropagation();resize={id:e.pointerId,i,start:e.clientX,startY:e.clientY,weight:palette[i].weight,width:board.clientWidth,el,touch:e.pointerType==='touch',moved:false};el.setPointerCapture(e.pointerId)}
 document.addEventListener('pointermove',e=>{
@@ -118,7 +154,7 @@ document.addEventListener('pointermove',e=>{
  if(!resize.moved){if(Math.abs(dx)<3||resize.touch&&Math.abs(dy)>Math.abs(dx))return;resize.moved=true;resize.el.classList.add('resizing');updateLabels(true)}
  if(e.cancelable)e.preventDefault();changeBoundary(resize.i,resize.weight+dx/resize.width*100);updateSizes(true);
 },{passive:false});
-function finishResize(e,cancel=false){if(resize?.id!==e.pointerId)return;const r=resize;resize=null;r.el.classList.remove('resizing');updateLabels(false);if(!cancel&&!r.moved&&r.touch)choose(palette[r.i].hex)}
+function finishResize(e,cancel=false){if(resize?.id!==e.pointerId)return;const r=resize;resize=null;r.el.classList.remove('resizing');updateLabels(false);}
 document.addEventListener('pointerup',e=>finishResize(e));document.addEventListener('pointercancel',e=>finishResize(e,true));
 $('reset').onclick=()=>{selected=null;palette=[];render()};
 [board,$('ringList')].forEach(el=>el.addEventListener('contextmenu',e=>{if(matchMedia('(pointer:coarse)').matches)e.preventDefault()}));

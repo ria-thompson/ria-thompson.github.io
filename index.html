@@ -12,12 +12,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,400;125,900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 
 <body>
   <main>
-    <div class="home-ink ink-difference" aria-hidden="true"><div class="home-masthead"><span class="wordmark"><strong>ria</strong> thompson</span></div></div><div class="home-ink ink-accent" aria-hidden="true"><div class="home-masthead"><span class="wordmark"><strong>ria</strong> thompson</span></div></div><header class="home-masthead"><h1 class="wordmark" id="homeWordmark"><strong>ria</strong> thompson</h1></header>
+    <header class="home-masthead"><h1 class="wordmark" id="homeWordmark" tabindex="-1"><strong>ria</strong> thompson</h1></header>
+    <div class="compact-masthead" id="compactMasthead" inert aria-hidden="true">
+      <button type="button" class="wordmark compact-wordmark" id="compactWordmark" aria-label="Ria Thompson — back to top"><strong>ria</strong> thompson<span class="compact-ink" aria-hidden="true"><strong>ria</strong> thompson</span></button>
+    </div>
 
     <section class="intro" aria-label="About me">
       <p>I'm a product designer based in New York City, currently at <a class="cue-link" href="https://www.datadoghq.com/" rel="noopener noreferrer" aria-label="Datadog (opens in a new tab)">Datadog <svg class="link-cue cue-external" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 5h6v6m0-6-9 9"/><path d="M19 13v4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg></a>, where I design tools that help organizations maintain the reliability of their critical infrastructure.</p>
@@ -80,6 +83,6 @@
       </ul>
     </section>
   </main>
-  <script src="home.js?v=14" defer></script>
+  <script src="home.js?v=15" defer></script>
 </body>
 </html>

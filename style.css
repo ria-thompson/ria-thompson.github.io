@@ -264,48 +264,46 @@ a:focus-visible {
 
 
 
-/* The logo shrinks on scroll, but never below Chroma's shared header size. */
-:root {
-  --home-header-height: 76px;
-  --home-logo-size: 25px;
-  --home-logo-large: var(--size-wordmark);
-  --home-logo-top: 48px;
-  --home-progress: 0;
+/* Editorial handoff: the full-size masthead lives in the page, independent of scroll. */
+:root{
+  --home-header-height:76px;
+  --home-logo-size:25px;
+  --home-logo-large:var(--size-wordmark);
+  --home-logo-top:48px;
 }
-html { scrollbar-gutter: stable; }
-body { padding-top: 0; }
-.home-masthead {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  height: var(--home-header-height);
-  display: flex;
-  align-items: flex-start;
-  padding-top: calc(var(--home-logo-top) * (1 - var(--home-progress)) + (var(--home-header-height) - var(--home-logo-size)) / 2 * var(--home-progress));
-  background: var(--background);
+html{scrollbar-gutter:stable}
+body{padding-top:var(--home-logo-top)}
+.home-masthead{position:relative}
+.home-masthead .wordmark{font-size:var(--home-logo-large);width:max-content;max-width:100%;view-transition-name:ria-logo}
+.home-masthead .wordmark:focus{outline:none}
+html.logo-transition-entry #homeWordmark{animation:none}
+.compact-masthead{
+  position:fixed;inset:0 0 auto;z-index:5;height:var(--home-header-height);
+  display:flex;align-items:center;padding:0 var(--page-margin);
+  background:transparent;pointer-events:none;opacity:0;visibility:hidden;
+  transition:opacity 280ms cubic-bezier(.22,.61,.36,1),visibility 0s linear 280ms;
 }
-.home-masthead .wordmark {
-  font-size: max(var(--home-logo-size), calc(var(--home-logo-large) * (1 - var(--home-progress)) + var(--home-logo-size) * var(--home-progress)));
-  width: max-content;
-  transform: none;
-  animation: none;
-  view-transition-name: ria-logo;
+.compact-wordmark{
+  position:relative;display:block;padding:0;border:0;background:none;
+  color:var(--text);font-size:var(--home-logo-size);font-stretch:125%;
+  animation:none!important;view-transition-name:none;pointer-events:none;
+  -webkit-font-smoothing:antialiased;
 }
-.home-masthead + .intro {
-  margin-top: calc(var(--intro-gap) + max(0px, var(--home-logo-top) + var(--home-logo-large) - var(--home-header-height)));
+.compact-wordmark:focus-visible{outline:1px solid var(--muted);outline-offset:4px}
+@media(hover:hover) and (pointer:fine){.compact-wordmark{cursor:url("cursor.svg") 22 22,auto}}
+html.compact-visible .compact-masthead{opacity:1;visibility:visible;transition-delay:0s}
+html.compact-visible .compact-wordmark{pointer-events:auto;view-transition-name:ria-logo}
+html.compact-visible #homeWordmark{view-transition-name:none}
+.compact-ink{
+  position:absolute;inset:0;pointer-events:none;visibility:hidden;
+  color:var(--accent);white-space:nowrap;font:inherit;letter-spacing:inherit;word-spacing:inherit;
+  clip-path:inset(100%);-webkit-clip-path:inset(100%);
 }
-@media (max-width: 820px) {
-  :root { --home-header-height: 76px; --home-logo-size: 25px; }
+@media(forced-colors:active){.compact-ink{display:none}}
+@media(max-width:600px){
+  :root{--home-header-height:66px;--home-logo-size:clamp(22px,6.8vw,28px);--home-logo-large:clamp(26px,8.5vw,48px);--home-logo-top:36px}
 }
-@media (max-width: 600px) {
-  :root { --home-header-height: 66px; --home-logo-size: 23px; --home-logo-large: clamp(22px,8vw,48px); --home-logo-top: 36px; }
-}
-@media (max-width: 380px) { :root { --home-logo-size: 21px; } }
-@media (max-width: 350px) { :root { --home-logo-size: 18px; } }
-@media (prefers-reduced-motion: reduce) {
-  :root { --home-progress: 1; }
-  .home-masthead + .intro { margin-top: var(--intro-gap); }
-}
+@media(max-width:350px){:root{--page-margin:18px}}
 ::view-transition-group(ria-logo) { animation-duration: 300ms; animation-timing-function: cubic-bezier(.22,.72,.23,1); }
 ::view-transition-old(ria-logo), ::view-transition-new(ria-logo) { animation-duration: 300ms; mix-blend-mode: normal; }
 @media (prefers-reduced-motion: reduce) {
@@ -409,40 +407,13 @@ body { padding-top: 0; }
   .email-copy[data-copied="true"]::after { content:"copied";color:var(--accent); }
 }
 
-/* Transparent editorial masthead: difference turns the base glyph black on the
-   page background and light on dark text; darken colors only the light overlap. */
-.home-masthead{background:transparent}
-.home-ink{display:none;position:sticky;top:0;height:0;pointer-events:none;overflow:visible}
-.home-ink .home-masthead{position:relative;top:auto;z-index:auto;background:transparent}
-.home-ink .wordmark{view-transition-name:none}
-.ink-difference{z-index:5;mix-blend-mode:difference;color:var(--background)}
-.ink-accent{z-index:6;mix-blend-mode:darken;color:var(--accent)}
-@supports (mix-blend-mode:difference) and (mix-blend-mode:darken){
-  html.ink-active .home-ink{display:block}
-  html.ink-active #homeWordmark{color:transparent}
-}
-@media(forced-colors:active){
-  html.ink-active .home-ink{display:none}
-  html.ink-active #homeWordmark{color:CanvasText}
-}
-@media(prefers-reduced-motion:no-preference){
-  html.chroma-departure .home-masthead{transition:padding-top 220ms cubic-bezier(.22,.72,.23,1)}
-  html.chroma-departure .home-masthead .wordmark{transition:font-size 220ms cubic-bezier(.22,.72,.23,1)}
-}
-
 /* Short pages should end with breathing room, rather than an almost-overlap. */
 :root{--home-tail:48px;--home-tail-trim:0px}
 body{padding-bottom:calc(var(--home-tail) - var(--home-tail-trim))}
 @media(max-width:600px){:root{--home-tail:32px}}
 /* Re-run the same landing stagger when a cached home page is restored. */
+html.replay-entrance #homeWordmark,
 html.replay-entrance .intro p,
 html.replay-entrance .experience h2,
 html.replay-entrance .experience li{animation-name:none!important}
 
-/* The mobile masthead keeps one comfortable size; no scroll-driven shrinking. */
-@media(max-width:600px){
- :root{--home-logo-size:clamp(22px,6.8vw,28px);--home-progress:1}
- .home-masthead .wordmark{font-size:var(--home-logo-size)}
- .home-masthead + .intro{margin-top:var(--intro-gap)}
-}
-@media(max-width:350px){:root{--page-margin:18px}}

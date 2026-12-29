@@ -426,3 +426,20 @@ body { padding-top: 0; }
   html.chroma-departure .home-masthead{transition:padding-top 220ms cubic-bezier(.22,.72,.23,1)}
   html.chroma-departure .home-masthead .wordmark{transition:font-size 220ms cubic-bezier(.22,.72,.23,1)}
 }
+
+/* Short pages should end with breathing room, rather than an almost-overlap. */
+:root{--home-tail:48px;--home-tail-trim:0px}
+body{padding-bottom:calc(var(--home-tail) - var(--home-tail-trim))}
+@media(max-width:600px){:root{--home-tail:32px}}
+/* Re-run the same landing stagger when a cached home page is restored. */
+html.replay-entrance .intro p,
+html.replay-entrance .experience h2,
+html.replay-entrance .experience li{animation-name:none!important}
+
+/* The mobile masthead keeps one comfortable size; no scroll-driven shrinking. */
+@media(max-width:600px){
+ :root{--home-logo-size:clamp(22px,6.8vw,28px);--home-progress:1}
+ .home-masthead .wordmark{font-size:var(--home-logo-size)}
+ .home-masthead + .intro{margin-top:var(--intro-gap)}
+}
+@media(max-width:350px){:root{--page-margin:18px}}

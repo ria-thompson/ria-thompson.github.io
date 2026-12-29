@@ -282,9 +282,13 @@ html{scrollbar-gutter:stable}
 #shadeRange::-moz-range-thumb{width:22px;height:45px;border:2px solid #fff;border-radius:0;background:var(--thumb,var(--base,#bbb));box-shadow:0 0 0 1px #0002}
 @media(prefers-reduced-motion:reduce){.drag-ghost{animation:none;transition:none}}
 
-/* The entire header takes on the portfolio accent while scrolling. Dark
-   swatch intersections retain their adaptive white ink. */
-.site-masthead.is-scrolled #backPortfolio,.site-masthead.is-scrolled .masthead-slash,.site-masthead.is-scrolled .wordmark,.site-masthead.is-scrolled .info-button{color:#C83B35}
-.site-masthead.is-scrolled .info-button[aria-expanded=true] span{background:#C83B35;border-color:#C83B35;color:#fff}
-.site-masthead.is-scrolled .info-button.over-dark-swatch{color:#fff}
-.site-masthead.is-scrolled .info-button.over-dark-swatch[aria-expanded=true] span{background:#fff;border-color:#fff;color:#252522}
+/* Normal header ink stays intact. Duplicate layers are clipped precisely
+   to the overlapping content; white wins over dark swatches. */
+.masthead-lockup .logo-ink-accent{color:#C83B35}
+.info-button{position:relative}
+.info-button .info-ink{position:absolute;right:1px;top:50%;transform:translateY(-50%);visibility:hidden;clip-path:inset(100%);-webkit-clip-path:inset(100%);pointer-events:none;background:transparent}
+.info-button .info-ink-accent{color:#C83B35;border-color:#C83B35}
+.info-button .info-ink-light{color:#fff;border-color:#fff}
+.info-button[aria-expanded=true] .info-ink-accent{background:#C83B35;border-color:#C83B35;color:#fff}
+.info-button[aria-expanded=true] .info-ink-light{background:#fff;border-color:#fff;color:#252522}
+@media(forced-colors:active){.info-button .info-ink{display:none}}

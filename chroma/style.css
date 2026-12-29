@@ -135,13 +135,13 @@ html{scrollbar-gutter:stable}
   .chroma-surface .palette{padding-top:34px;padding-bottom:41px}
 }
 
-/* Same optical scale and font metrics for the name and project title. */
+/* Preserve the original Chroma type style; optically match Archivo's name. */
 .masthead-lockup .wordmark{
-  font-family:Archivo,Arial,sans-serif;
-  font-stretch:125%;
-  font-size:var(--masthead-type-size);
+  font-family:Arial,Helvetica,sans-serif;
+  font-stretch:normal;
+  font-size:calc(var(--masthead-type-size) * 1.05);
   font-weight:400;
-  letter-spacing:-.055em;
+  letter-spacing:-.045em;
   line-height:1;
   -webkit-font-smoothing:antialiased;
 }

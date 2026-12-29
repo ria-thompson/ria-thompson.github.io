@@ -86,6 +86,7 @@ a:focus-visible {
 .intro {
   max-width: var(--content-width);
   margin-top: var(--intro-gap);
+  line-height: 1.5;
 }
 
 .intro p + p {

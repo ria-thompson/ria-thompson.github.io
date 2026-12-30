@@ -357,3 +357,28 @@ html{scrollbar-gutter:stable}
 /* One quiet instruction, replaced by the controls when a palette color is selected. */
 .shade-hint{display:flex;align-items:center;min-height:50px;padding:14px 1px 0;font-size:14px;line-height:normal;color:var(--muted);margin:0}
 @media(max-width:819px){.shade-hint{min-height:56px;padding-top:20px}}
+
+/* Expanded color rings keep their touch targets and one-row footprint.
+   The thin indicator follows the actual scroll position; only overflowing
+   rings show it. Native scrolling remains available before long-press lift. */
+.ring-colors{
+ grid-template-columns:repeat(var(--count),minmax(44px,1fr));
+ overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+ overscroll-behavior-x:contain;touch-action:pan-x pan-y;
+ min-width:0;
+}
+.ring-colors::-webkit-scrollbar{display:none}
+.ring-colors .swatch{touch-action:pan-x pan-y;min-width:0;flex-shrink:0}
+.ring-colors .swatch:focus-visible{outline-offset:-3px;z-index:1}
+.ring-scroll-track{height:6px;position:relative;visibility:hidden;touch-action:none}
+.ring-scroll-track.has-overflow{visibility:visible}
+.ring-scroll-track::before,.ring-scroll-track span{position:absolute;top:3px;height:2px;left:0;content:"";background:#e9e9e7}
+.ring-scroll-track::before{right:0}
+.ring-scroll-track span{background:#aaa9a5;pointer-events:none}
+@media (hover:hover) and (pointer:fine){.ring-scroll-track.has-overflow{cursor:ew-resize}}
+@media(max-width:819px){
+ .ring-colors{grid-template-columns:repeat(var(--count),minmax(49px,1fr))}
+ .ring-scroll-track{height:6px}
+ .ring-row{margin-bottom:8px}
+ .ring-row:last-child{margin-bottom:0}
+}

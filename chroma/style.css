@@ -314,3 +314,16 @@ html{scrollbar-gutter:stable}
 /* During reordering the palette is one uninterrupted surface, apart from the drop recess. */
 .board.dropping .block::before,.board.dropping .block::after{display:none}
 .board.dropping .block{opacity:1}
+
+/* Mobile rhythm: proximity within each group, whitespace between the two tasks. */
+@media(max-width:819px){
+ .chroma-surface .palette{padding-bottom:0}
+ .ring-label{margin-bottom:12px}
+ .ring-row{margin-bottom:24px}
+ .ring-row:last-child{margin-bottom:0}
+ .chroma-surface .work{padding-top:40px}
+ .board-heading{margin-bottom:12px}
+ .labels{margin-top:16px}
+ .shade-inner{padding-top:20px}
+ #shadeRange{margin-top:8px;margin-bottom:12px}
+}

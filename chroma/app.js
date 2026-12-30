@@ -69,7 +69,7 @@ function renderControls(){
  if(!c)return;
  $('shadeName').textContent=c.name;shade.value=c.tone||0;
  shade.setAttribute('aria-label','Adjust '+c.name+' tone');
- shade.style.setProperty('--light',displayHex(c,-20));shade.style.setProperty('--base',c.hex);shade.style.setProperty('--deep',displayHex(c,20));shade.style.setProperty('--thumb',displayHex(c));
+ shade.style.setProperty('--light',displayHex(c,Number(shade.min)));shade.style.setProperty('--base',c.hex);shade.style.setProperty('--deep',displayHex(c,Number(shade.max)));shade.style.setProperty('--thumb',displayHex(c));
  shade.setAttribute('aria-valuetext',toneText(+shade.value));$('shadeReset').disabled=+shade.value===0;
 }
 function toneText(v){return v===0?'Original color':Math.abs(v)+'% '+(v<0?'lighter':'deeper')}

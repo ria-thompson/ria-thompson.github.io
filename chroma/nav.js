@@ -24,7 +24,7 @@ info.addEventListener('click',()=>{
  }
  function intersect(a,b){
   const left=Math.max(a.left,b.left),top=Math.max(a.top,b.top),right=Math.min(a.right,b.right),bottom=Math.min(a.bottom,b.bottom);
-  return right>left&&bottom>top?{left,top,right,bottom}:null;
+  return right>left&&bottom>top?{left,top,right,bottom,width:right-left,height:bottom-top}:null;
  }
  // Use plain rectangular inset masks rather than SVG path clip strings.
  // Safari can fail to paint path() on the positioned text overlays.
@@ -49,7 +49,7 @@ info.addEventListener('click',()=>{
   return boxes.some(b=>b.left<=rect.left+.25&&b.right>=rect.right-.25&&b.top<=rect.top+.25&&b.bottom>=rect.bottom-.25);
  }
  const masthead=document.querySelector('.site-masthead');
- const nameUnderlay=document.querySelector('.name-contrast-underlay');
+ 
  const headerText=[wordmark,...suffixes];
  function sync(){
   frame=0;
@@ -63,7 +63,7 @@ info.addEventListener('click',()=>{
   // browser's computed-color serialization or the text-range calculation.
   const black=page.querySelector('.swatch[data-color="#141414"]:not(.moving)');
   if(black){
-   const rect=visibleRect(black);
+   const rect=visibleRect(black.querySelector('i')||black);
    if(rect&&intersect(headerBounds,rect))white.push(rect);
   }
   // All other visible color surfaces use the same contrast treatment.
@@ -117,12 +117,12 @@ info.addEventListener('click',()=>{
  window.addEventListener('resize',schedule);
  window.visualViewport?.addEventListener('scroll',schedule,{passive:true});
  window.visualViewport?.addEventListener('resize',schedule,{passive:true});
- window.addEventListener('pageshow',()=>{masthead.classList.remove('is-logo-handoff');nameUnderlay?.classList.remove('is-logo-handoff');sync()});
- window.addEventListener('pageswap',()=>{masthead.classList.add('is-logo-handoff');nameUnderlay?.classList.add('is-logo-handoff');document.querySelectorAll('.site-masthead .logo-ink,.site-masthead .info-ink').forEach(el=>el.style.visibility='hidden')});
+ window.addEventListener('pageshow',()=>{masthead.classList.remove('is-logo-handoff');sync()});
+ window.addEventListener('pageswap',()=>{masthead.classList.add('is-logo-handoff');document.querySelectorAll('.site-masthead .logo-ink,.site-masthead .info-ink').forEach(el=>el.style.visibility='hidden')});
  window.addEventListener('pagereveal',e=>{
   if(!e.viewTransition)return;
-  masthead.classList.add('is-logo-handoff');nameUnderlay?.classList.add('is-logo-handoff');
-  e.viewTransition.finished.then(()=>{masthead.classList.remove('is-logo-handoff');nameUnderlay?.classList.remove('is-logo-handoff');sync()},()=>{masthead.classList.remove('is-logo-handoff');nameUnderlay?.classList.remove('is-logo-handoff');sync()});
+  masthead.classList.add('is-logo-handoff');
+  e.viewTransition.finished.then(()=>{masthead.classList.remove('is-logo-handoff');sync()},()=>{masthead.classList.remove('is-logo-handoff');sync()});
  });
  document.addEventListener('chroma:palettechange',schedule);
  document.addEventListener('chroma:cuechange',schedule);

@@ -36,8 +36,8 @@ info.addEventListener('click',()=>{
   const red=[],textRed=[],white=[];
   if(scrolled){
    page.querySelectorAll('.swatch:not(.moving) i,.board .block:not(.drag-removed),.label-pick i').forEach(el=>{
-    const color=getComputedStyle(el).backgroundColor,rect=el.getBoundingClientRect();
-    if(!rect.width||!rect.height||color==='rgba(0, 0, 0, 0)')return;
+    const color=getComputedStyle(el).backgroundColor,clip=el.closest('.ring-colors,.labels'),bounds=el.getBoundingClientRect(),rect=clip?intersect(bounds,clip.getBoundingClientRect()):bounds;
+    if(!rect||!rect.width||!rect.height||color==='rgba(0, 0, 0, 0)')return;
     (luminance(color)<.20?white:red).push(rect);
    });
    // Use the actual rendered text ranges, not the whole section or header.

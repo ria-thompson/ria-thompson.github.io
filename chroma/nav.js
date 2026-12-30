@@ -50,7 +50,7 @@ info.addEventListener('click',()=>{
     if(!intersect(bounds,document.querySelector('.site-masthead').getBoundingClientRect()))return;
     const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
     for(let node=walker.nextNode();node;node=walker.nextNode()){
-     if(!node.textContent.trim())continue;
+     if(!node.textContent.trim()||node.parentElement?.closest('[aria-hidden="true"],[hidden]'))continue;
      const range=document.createRange();
      // Word ranges omit inter-word whitespace and empty trailing line regions.
      for(const match of node.textContent.matchAll(/\S+/g)){
@@ -84,6 +84,7 @@ info.addEventListener('click',()=>{
  window.addEventListener('pageshow',sync);
  window.addEventListener('pageswap',()=>{document.querySelectorAll('.site-masthead .logo-ink,.site-masthead .info-ink').forEach(el=>el.style.visibility='hidden')});
  document.addEventListener('chroma:palettechange',schedule);
+ document.addEventListener('chroma:cuechange',schedule);
  document.fonts?.ready.then(schedule);
  if('ResizeObserver' in window){const observer=new ResizeObserver(schedule);observer.observe(page);observer.observe(wordmark)}
  info.addEventListener('click',schedule);

@@ -16,7 +16,7 @@
   --content-width: min(56vw, 760px);
   --page-margin: 40px;
   --intro-gap: 48px;
-  --paragraph-gap: 24px;
+  --paragraph-gap: 32px;
   --section-gap: 68px;
   --row-padding: 8px;
   --label-gap: 8px;
@@ -86,7 +86,7 @@ a:focus-visible {
 .intro {
   max-width: var(--content-width);
   margin-top: var(--intro-gap);
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
 .intro p + p {

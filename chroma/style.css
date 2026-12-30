@@ -438,3 +438,33 @@ html{scrollbar-gutter:stable}
 @media(prefers-reduced-motion:reduce){
  .shade-tile-cue,.board:not(.dropping) .block.shade-cue-pulse[aria-pressed=false]::before{animation:none}
 }
+
+/* Independent mobile contrast for the name: a white wordmark blends against
+   the actual pixels underneath, not a scroll position or a JS clip path.
+   The existing interactive header sits immediately above it and retains
+   its precise accent-red and white overlay layers. */
+.name-contrast-underlay{display:none}
+@media(max-width:819px){
+ .name-contrast-underlay{
+  display:block;position:sticky;top:0;height:var(--header-height);
+  margin-bottom:calc(-1 * var(--header-height));padding:0 var(--page-gutter);
+  pointer-events:none;z-index:9;mix-blend-mode:difference;background:transparent;
+ }
+ .name-contrast-underlay .portfolio-title{display:block;color:#fff;view-transition-name:none;white-space:nowrap}
+ .site-masthead #backPortfolio{color:transparent}
+ .site-masthead #backPortfolio:focus-visible{color:#C83B35}
+ .site-masthead.is-logo-handoff #backPortfolio{color:#111!important}
+ .name-contrast-underlay.is-logo-handoff{visibility:hidden}
+}
+@media(max-width:819px) and (hover:hover) and (pointer:fine){
+ .site-masthead #backPortfolio:hover{color:#C83B35}
+}
+@media(forced-colors:active){
+ .name-contrast-underlay{display:none}
+ .site-masthead #backPortfolio{color:LinkText}
+}
+
+/* iOS may retain :hover after a tap; don't let that restore black ink. */
+@media(max-width:819px) and (hover:none),(max-width:819px) and (pointer:coarse){
+ .site-masthead #backPortfolio:hover:not(:focus-visible){color:transparent}
+}

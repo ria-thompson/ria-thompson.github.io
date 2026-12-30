@@ -1,9 +1,9 @@
 const $=id=>document.getElementById(id);
 const rings=[
 {n:'01',name:'Black',colors:[['Black','#141414']]},
-{n:'02',name:'Neutrals',colors:[['Midnight','#182333'],['Chocolate','#593a2c'],['Charcoal','#414344'],['Stone','#b9b3a4'],['Oat','#ded6c6'],['Chalk','#efeee8']]},
-{n:'03',name:'No-color colors',colors:[['Olive','#828967'],['Muted teal','#507b78'],['Dusty blue','#87a4b4'],['Dusty violet','#85748d'],['Burgundy','#743b4a'],['Rust','#a45b43'],['Ochre','#bd9649']]},
-{n:'04',name:'Bold colors',colors:[['Red','#df302b'],['Pink','#e89fbd'],['Mint','#d0e8d3'],['Cobalt','#3863bd'],['Lilac','#c6b4e3'],['Orange','#ed8b35'],['Lemon','#e4da58'],['Emerald','#119c63']]}
+{n:'02',name:'Neutrals',colors:[['Midnight','#182333'],['Chocolate','#593a2c'],['Olive brown','#67522f'],['Charcoal','#414344'],['Cool gray','#b0b3b0'],['Chalk','#efeee8'],['Oat','#ded6c6'],['Taupe','#a29498']]},
+{n:'03',name:'No-color colors',colors:[['Olive','#828967'],['Sage','#61745f'],['Deep teal','#416e64'],['Muted teal','#507b78'],['Dusty blue','#87a4b4'],['Slate blue','#6b7d9c'],['Dusty violet','#85748d'],['Gray plum','#665a65'],['Aubergine','#58434e'],['Burgundy','#743b4a'],['Oxblood','#702c24'],['Brick','#8e4034'],['Rust','#a45b43'],['Burnt orange','#b85d32'],['Muted orange','#d28b3e'],['Apricot','#df9e69'],['Ochre','#bd9649']]},
+{n:'04',name:'Bold colors',colors:[['Red','#df302b'],['Pink','#e89fbd'],['Mint','#d0e8d3'],['Cobalt','#3863bd'],['Lilac','#c6b4e3'],['Orange','#ed8b35'],['Lemon','#e4da58'],['Emerald','#119c63'],['Fuchsia','#cf3690'],['Purple','#8553a1'],['Periwinkle','#b9c4e1'],['Sky blue','#6cc7e0'],['Cyan','#09a3cf'],['Pale yellow','#eeed9f'],['Coral','#f4a1a5'],['Scarlet','#ed222c'],['Peach','#f8ad76'],['Leaf green','#78c17c'],['Bright green','#08ad50']]}
 ];
 const colors=rings.flatMap(r=>r.colors.map(([name,hex])=>({name,hex,ring:r.n})));
 let palette=[{...colors.find(c=>c.name==='Olive'),weight:70},{...colors.find(c=>c.name==='Pink'),weight:30}];
@@ -27,8 +27,30 @@ function toggle(c){if(palette.some(p=>p.hex===c.hex))remove(c.hex);else add(c)}
 function choose(hex){selected=selected===hex?null:hex;syncSelection();renderControls()}
 function syncSelection(){board.querySelectorAll('.block').forEach((b,i)=>{const on=palette[i]?.hex===selected;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});labels.querySelectorAll('.label-pick').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===selected)))}
 function renderRings(){
- $('ringList').innerHTML=rings.map(r=>'<div class="ring-row" aria-label="Ring '+Number(r.n)+' '+r.name+'"><div class="ring-label"><span>Ring '+Number(r.n)+'</span> — '+r.name+'</div><div class="ring-colors" style="--count:'+r.colors.length+'">'+r.colors.map(([name,hex])=>'<button class="swatch" data-color="'+hex+'" aria-label="'+name+', ring '+Number(r.n)+'" aria-pressed="false" title="'+name+'"><i style="background:'+hex+'"></i></button>').join('')+'</div></div>').join('');
+ $('ringList').innerHTML=rings.map(r=>'<div class="ring-row" aria-label="Ring '+Number(r.n)+' '+r.name+'"><div class="ring-label"><span>Ring '+Number(r.n)+'</span> — '+r.name+'</div><div class="ring-colors" style="--count:'+r.colors.length+'">'+r.colors.map(([name,hex])=>'<button class="swatch" data-color="'+hex+'" aria-label="'+name+', ring '+Number(r.n)+'" aria-pressed="false" title="'+name+'"><i style="background:'+hex+'"></i></button>').join('')+'</div><div class="ring-scroll-track" aria-hidden="true"><span></span></div></div>').join('');
  $('ringList').querySelectorAll('.swatch').forEach(b=>{const c=colors.find(x=>x.hex===b.dataset.color);b.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')startDrag(e,'source',c,b)});b.addEventListener('click',()=>{if(Date.now()>suppressClickUntil)toggle(c)})});
+ // Native horizontal browsing for touch and trackpads; a slim draggable track
+ // also makes the overflow discoverable to mouse users.
+ $('ringList').querySelectorAll('.ring-row').forEach(row=>{
+  const strip=row.querySelector('.ring-colors'),track=row.querySelector('.ring-scroll-track'),thumb=track.firstElementChild;
+  function updateTrack(){
+   const width=strip.clientWidth,total=strip.scrollWidth;
+   const overflowing=total>width+1;
+   track.classList.toggle('has-overflow',overflowing);
+   thumb.style.width=(total?Math.min(100,width/total*100):100)+'%';
+   thumb.style.left=(total?strip.scrollLeft/total*100:0)+'%';
+  }
+  strip.addEventListener('scroll',()=>{updateTrack();document.dispatchEvent(new Event('chroma:palettechange'))},{passive:true});
+  strip.addEventListener('wheel',e=>{if(e.shiftKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)&&strip.scrollWidth>strip.clientWidth){e.preventDefault();strip.scrollLeft+=e.deltaY}},{passive:false});
+  if('ResizeObserver' in window)new ResizeObserver(updateTrack).observe(strip);
+  else window.addEventListener('resize',updateTrack);
+  let tracking=null;
+  function seek(e){const bounds=track.getBoundingClientRect(),fraction=Math.max(0,Math.min(1,(e.clientX-bounds.left)/bounds.width));strip.scrollLeft=fraction*strip.scrollWidth-strip.clientWidth/2}
+  track.addEventListener('pointerdown',e=>{if(e.button!==0||!track.classList.contains('has-overflow'))return;e.preventDefault();tracking=e.pointerId;track.setPointerCapture(e.pointerId);seek(e)});
+  track.addEventListener('pointermove',e=>{if(tracking===e.pointerId)seek(e)});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>track.addEventListener(type,e=>{if(tracking===e.pointerId)tracking=null}));
+  updateTrack();
+ });
 }
 function syncRings(){$('ringList').querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',String(palette.some(p=>p.hex===b.dataset.color))))}
 function renderBoard(){

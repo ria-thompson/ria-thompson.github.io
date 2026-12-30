@@ -141,7 +141,6 @@ function activateDrag(){
  const existing=palette.find(c=>c.hex===drag.color.hex);
  if(!existing&&palette.length>=4){toast('Remove a color to add another');suppressClickUntil=Date.now()+400;finishDrag(true);return}
  drag.moved=true;
- if(drag.type==='source')document.dispatchEvent(new Event('chroma:grablearned'));
  const bounds=drag.el.getBoundingClientRect(),ghost=document.createElement('div');
  ghost.className='drag-ghost'+(drag.touch?' touch-anchored':'');ghost.style.background=drag.type==='source'?drag.color.hex:displayHex(drag.color);
  const liftScale=drag.touch ? .85 : .7;
@@ -225,55 +224,14 @@ $('reset').onclick=()=>{selected=null;palette=[];render()};
 [board,$('ringList')].forEach(el=>el.addEventListener('contextmenu',e=>{if(matchMedia('(pointer:coarse)').matches)e.preventDefault()}));
 renderRings();render();
 
-/* Contextual hints teach two distinct gestures. The shade invitation is
-   inside the tile and fades with its inset; the grab hint stays until learned. */
-(function initGestureCues(){
+/* The shade invitation lives inside the palette tile and fades with its inset. */
+(function initShadeCue(){
  const coarse=matchMedia('(hover:none),(pointer:coarse)').matches;
- const ringRow=$('ringList').querySelectorAll('.ring-row')[1];
- const ringStrip=ringRow.querySelector('.ring-colors');
- const ringHint=document.createElement('span');
- ringHint.className='ring-cue';ringHint.textContent=coarse?'hold to grab':'drag a color';ringHint.setAttribute('aria-hidden','true');
- ringRow.querySelector('.ring-label').append(ringHint);
  function visible(el,threshold){
   if(el.hidden)return false;
   const r=el.getBoundingClientRect(),header=document.querySelector('.site-masthead').getBoundingClientRect();
   return r.height>0&&Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,header.bottom))>=r.height*threshold;
  }
- function getVisibleSwatch(){
-  const bounds=ringStrip.getBoundingClientRect();
-  return [...ringStrip.querySelectorAll('.swatch[aria-pressed=false]')].find(el=>{
-   const r=el.getBoundingClientRect();
-   return Math.min(r.right,bounds.right)-Math.max(r.left,bounds.left)>=r.width*.9;
-  });
- }
- function makeCue({key,hint,eligible,target,animation,event}){
-  let learned=false,shown=false,pending=0,pulsing=null;
-  try{learned=sessionStorage.getItem(key)==='1'}catch{}
-  function notify(){document.dispatchEvent(new Event('chroma:cuechange'))}
-  function stop(){
-   if(learned)return;learned=true;
-   try{sessionStorage.setItem(key,'1')}catch{}
-   clearTimeout(pending);pending=0;
-   hint.classList.remove('is-cue-visible');hint.setAttribute('aria-hidden','true');
-   pulsing?.classList.remove(animation);pulsing=null;notify();
-  }
-  function check(){
-   if(learned||shown)return;
-   if(!eligible()||document.visibilityState!=='visible'){clearTimeout(pending);pending=0;return}
-   if(pending)return;
-   pending=setTimeout(()=>{
-    pending=0;if(learned||shown||!eligible()||document.visibilityState!=='visible')return;
-    if(drag||resize){check();return}
-    shown=true;hint.classList.add('is-cue-visible');hint.setAttribute('aria-hidden','false');
-    pulsing=target();
-    if(pulsing){const el=pulsing;el.classList.add(animation);el.addEventListener('animationend',()=>{el.classList.remove(animation);if(pulsing===el)pulsing=null},{once:true})}
-    notify();
-   },1100);
-  }
-  document.addEventListener(event,stop);
-  return {check};
- }
- const ringCue=makeCue({key:'chroma:grab-learned-v1',hint:ringHint,eligible:()=>visible(ringRow,.9),target:getVisibleSwatch,animation:'ring-cue-pulse',event:'chroma:grablearned'});
  // Show the shade invitation on the widest visible palette tile. Replay
  // only after leaving and returning to the palette, never in a loop.
  const shadeCue=(function(){
@@ -312,9 +270,9 @@ renderRings();render();
   document.addEventListener('chroma:shadelearned',stop);
   return {check};
  })();
- function check(){ringCue.check();shadeCue.check()}
+ function check(){shadeCue.check()}
  if('IntersectionObserver' in window){
-  const observer=new IntersectionObserver(check,{threshold:[0,.55,.6,.7,.9,1]});[ringRow,board].forEach(el=>observer.observe(el));
+  const observer=new IntersectionObserver(check,{threshold:[0,.55,.6,.7,.9,1]});observer.observe(board);
  }
  window.addEventListener('scroll',check,{passive:true});window.addEventListener('resize',check);
  document.addEventListener('visibilitychange',check);document.addEventListener('chroma:palettechange',check);

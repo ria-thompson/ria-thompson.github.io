@@ -256,8 +256,8 @@ html{scrollbar-gutter:stable}
 .shade-inner{padding:14px 1px 10px}
 .shade-heading,.shade-ends{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#686861}
 .shade-heading{font-size:14px;text-transform:none;color:#41413f}
-.shade-heading .text-button{font-size:13px;min-height:36px;color:#686861}
-.shade-ends{color:#333}
+.shade-heading .text-button{font-size:13px;min-height:36px;color:#333}
+.shade-ends{color:#686861}
 #shadeRange{display:block;width:100%;height:38px;margin:3px 0 7px;appearance:none;-webkit-appearance:none;background:linear-gradient(90deg,var(--light,#ddd),var(--base,#bbb),var(--deep,#999));border:0;border-radius:0;touch-action:pan-y;cursor:ew-resize}
 #shadeRange::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:19px;height:39px;border:1px solid #fff;border-radius:5px;background:linear-gradient(135deg,#ffffffa8,#ffffff28 53%,#ffffff65);box-shadow:0 2px 7px #0003,inset 0 0 2px #fff;backdrop-filter:blur(4px) saturate(145%)}
 #shadeRange::-moz-range-thumb{width:17px;height:37px;border:1px solid #fff;border-radius:5px;background:linear-gradient(135deg,#ffffffa8,#ffffff28 53%,#ffffff65);box-shadow:0 2px 7px #0003,inset 0 0 2px #fff}

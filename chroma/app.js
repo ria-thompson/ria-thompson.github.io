@@ -59,23 +59,33 @@ function renderLabels(){
 }
 function updateLabels(show=false){const values=percentages();labels.querySelectorAll('.percentage').forEach((p,i)=>{p.textContent=values[i]+'%';p.classList.toggle('is-hidden',!show)})}
 function selectedIndex(){return palette.findIndex(c=>c.hex===selected)}
+// Small, editorial lightness limits: preserve each base swatch's HSL hue and
+// saturation. The rings are qualitative styling categories, not numeric classifications.
+const toneLimits={'01':.02,'02':.04,'03':.045,'04':.05};
 function displayHex(c,tone=c.tone||0){
- const n=parseInt(c.hex.slice(1),16),t=Math.abs(tone)/100,dest=tone<0?255:0;
- return '#'+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v+(dest-v)*t).toString(16).padStart(2,'0')).join('');
+ if(!tone)return c.hex;
+ const n=parseInt(c.hex.slice(1),16),rgb=[n>>16,(n>>8)&255,n&255].map(v=>v/255);
+ const lo=Math.min(...rgb),hi=Math.max(...rgb),l=(lo+hi)/2,chroma=hi-lo;
+ const limit=toneLimits[c.ring]??.04;
+ const next=Math.max(.025,Math.min(.97,l-Math.max(-100,Math.min(100,tone))/100*limit));
+ const sat=chroma?chroma/(1-Math.abs(2*l-1)):0;
+ const newChroma=sat*(1-Math.abs(2*next-1)),scale=chroma?newChroma/chroma:0;
+ return '#'+rgb.map(v=>Math.max(0,Math.min(255,Math.round((next+(v-l)*scale)*255))).toString(16).padStart(2,'0')).join('');
 }
 function haptic(duration=9){try{navigator.vibrate?.(duration)}catch{}}
 function renderControls(){
  const c=palette[selectedIndex()];controls.classList.toggle('is-open',!!c);controls.inert=!c;controls.setAttribute('aria-hidden',String(!c));
+ $('shadeHint').hidden=!!c||!palette.length;
  if(!c)return;
  $('shadeName').textContent=c.name;shade.value=c.tone||0;
  shade.setAttribute('aria-label','Adjust '+c.name+' tone');
  shade.style.setProperty('--light',displayHex(c,Number(shade.min)));shade.style.setProperty('--base',c.hex);shade.style.setProperty('--deep',displayHex(c,Number(shade.max)));shade.style.setProperty('--thumb',displayHex(c));
  shade.setAttribute('aria-valuetext',toneText(+shade.value));$('shadeReset').disabled=+shade.value===0;
 }
-function toneText(v){return v===0?'Original color':Math.abs(v)+'% '+(v<0?'lighter':'deeper')}
+function toneText(v){return v===0?'Original color':(v<0?'Lighter':'Deeper')+', '+Math.abs(v)+' percent of available adjustment'}
 function setTone(v){
- const c=palette[selectedIndex()];if(!c)return;const previous=c.tone||0;c.tone=v;
- if(Math.round(previous/5)!==Math.round(v/5)||v===0&&previous!==0)haptic();
+ const c=palette[selectedIndex()];if(!c)return;const previous=c.tone||0;v=Math.max(-100,Math.min(100,v));c.tone=v;
+ if(Math.round(previous/20)!==Math.round(v/20)||v===0&&previous!==0)haptic();
  const i=selectedIndex();shade.style.setProperty('--thumb',displayHex(c));board.querySelectorAll('.block')[i].style.background=displayHex(c);labels.querySelectorAll('.label i')[i].style.background=displayHex(c);
  shade.setAttribute('aria-valuetext',toneText(v));$('shadeReset').disabled=v===0;document.dispatchEvent(new Event('chroma:palettechange'));
 }

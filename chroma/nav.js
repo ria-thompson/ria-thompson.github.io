@@ -41,7 +41,7 @@ info.addEventListener('click',()=>{
     (luminance(color)<.20?white:red).push(rect);
    });
    // Use the actual rendered text ranges, not the whole section or header.
-   page.querySelectorAll('.about-copy p,.ring-label,.board-heading,.labels,.shade-controls').forEach(el=>{
+   page.querySelectorAll('.about-copy p,.ring-label,.board-heading,.labels,.shade-hint,.shade-controls').forEach(el=>{
     if(el.closest('[aria-hidden="true"],[hidden]'))return;
     const clipped=el.querySelector('.shade-clip')||el.closest('.about-clip,.labels,.shade-clip');
     const bounds=clipped?intersect(el.getBoundingClientRect(),clipped.getBoundingClientRect()):el.getBoundingClientRect();

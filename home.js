@@ -1,3 +1,10 @@
+/* Load both wordmark weights before animating a return to the homepage. */
+const wordmarkFaces=['400 32px "Archivo"','900 32px "Archivo"'];
+let wordmarkReady=!document.fonts||wordmarkFaces.every(face=>document.fonts.check(face,'ria thompson'));
+let skippedWordmarkTransition=false;
+const wordmarkFonts= document.fonts
+  ? Promise.all(wordmarkFaces.map(face=>document.fonts.load(face,'ria thompson'))).then(()=>{wordmarkReady=true},()=>{})
+  : Promise.resolve();
 (() => {
   const root=document.documentElement,hero=document.getElementById('homeWordmark');
   const masthead=document.getElementById('compactMasthead'),logo=document.getElementById('compactWordmark');
@@ -78,8 +85,9 @@
   window.addEventListener('pageshow',fitShortPage);
   window.addEventListener('pagereveal',event=>{
     sync();
-    // A native shared-element transition already animates the large name in.
-    root.classList.toggle('logo-transition-entry',Boolean(event.viewTransition));
+    // Don't capture the fallback typeface in a native shared-element snapshot.
+    if(event.viewTransition&&!wordmarkReady){event.viewTransition.skipTransition();skippedWordmarkTransition=true}
+    root.classList.toggle('logo-transition-entry',Boolean(event.viewTransition&&!skippedWordmarkTransition));
   });
   document.fonts?.ready.then(fitShortPage);
   fitShortPage();
@@ -121,9 +129,9 @@
     const dy=top-logo.getBoundingClientRect().top;
     if(full>initial&&!document.documentElement.classList.contains('compact-visible'))logo.animate([{transformOrigin:'left top',transform:'translateY('+dy+'px) scale('+(initial/full)+')'},{transformOrigin:'left top',transform:'none'}],{duration:340,easing:'cubic-bezier(.22,.72,.23,1)'});
   }
-  if('onpagereveal' in window)window.addEventListener('pagereveal',e=>{if(!e.viewTransition)expand()},{once:true});
-  else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',expand,{once:true});
-  else expand();
+  if('onpagereveal' in window)window.addEventListener('pagereveal',e=>{if(!e.viewTransition||skippedWordmarkTransition)wordmarkFonts.then(expand)},{once:true});
+  else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>wordmarkFonts.then(expand),{once:true});
+  else wordmarkFonts.then(expand);
 })();
 
 (() => {

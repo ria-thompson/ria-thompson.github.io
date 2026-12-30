@@ -355,4 +355,5 @@ html{scrollbar-gutter:stable}
 @media(prefers-reduced-motion:reduce){.drag-ghost.touch-anchored{animation:none}}
 
 /* One quiet instruction, replaced by the controls when a palette color is selected. */
-.shade-hint{font-size:13px;line-height:1.35;color:var(--muted);margin:0 0 4px}
+.shade-hint{display:flex;align-items:center;min-height:50px;padding:14px 1px 0;font-size:14px;line-height:normal;color:var(--muted);margin:0}
+@media(max-width:819px){.shade-hint{min-height:56px;padding-top:20px}}

@@ -441,7 +441,7 @@ html{scrollbar-gutter:stable}
 
 /* Keep the working surface compact on desktop; mobile rhythm is unchanged. */
 @media(min-width:820px){
- .chroma-surface .shell{column-gap:clamp(28px,3vw,44px)}
+ .chroma-surface .shell{column-gap:var(--page-gutter)}
  .chroma-surface .palette .ring-row{margin-bottom:18px}
  .chroma-surface .palette .ring-row:last-child{margin-bottom:0}
 }

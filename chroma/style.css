@@ -348,3 +348,8 @@ html{scrollbar-gutter:stable}
   .swatch[aria-pressed=false]:not(.moving):active i{inset:3px}
   .swatch[aria-pressed=true]:not(.moving):active::after{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px #252522}
 }
+
+/* The lift scales around the actual touch point, with no centering jump. */
+.drag-ghost.touch-anchored{transform:none;animation:swatch-lift-touch .16s cubic-bezier(.22,.75,.25,1)}
+@keyframes swatch-lift-touch{from{transform:scale(.9)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.drag-ghost.touch-anchored{animation:none}}

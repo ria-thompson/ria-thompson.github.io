@@ -111,8 +111,9 @@ function activateDrag(){
  if(!existing&&palette.length>=4){toast('Remove a color to add another');suppressClickUntil=Date.now()+400;finishDrag(true);return}
  drag.moved=true;
  const bounds=drag.el.getBoundingClientRect(),ghost=document.createElement('div');
- ghost.className='drag-ghost';ghost.style.background=drag.type==='source'?drag.color.hex:displayHex(drag.color);
+ ghost.className='drag-ghost'+(drag.touch?' touch-anchored':'');ghost.style.background=drag.type==='source'?drag.color.hex:displayHex(drag.color);
  ghost.style.width=(bounds.width*.7)+'px';ghost.style.height=(bounds.height*.7)+'px';
+ if(drag.touch){ghost.style.transformOrigin=(drag.anchorX*100)+'% '+(drag.anchorY*100)+'%';drag.ghostWidth=bounds.width*.7;drag.ghostHeight=bounds.height*.7}
  document.body.appendChild(ghost);drag.ghost=ghost;
  drag.el.classList.add('moving');openGaps();
  if(drag.touch)haptic(12);
@@ -120,7 +121,8 @@ function activateDrag(){
 }
 function refreshDrop(){
  if(!drag?.moved)return;const {lastX:x,lastY:y}=drag;
- drag.ghost.style.left=x+'px';drag.ghost.style.top=(y-(drag.touch?drag.ghost.offsetHeight/2+10:12))+'px';
+ if(drag.touch){drag.ghost.style.left=(x-drag.anchorX*drag.ghostWidth)+'px';drag.ghost.style.top=(y-drag.anchorY*drag.ghostHeight)+'px'}
+ else{drag.ghost.style.left=x+'px';drag.ghost.style.top=(y-12)+'px'}
  const r=board.getBoundingClientRect(),slots=[...board.querySelectorAll('.drop-slot')];
  let target=null;
  if(x>=r.left-12&&x<=r.right+12&&y>=r.top-20&&y<=r.bottom+20){
@@ -163,7 +165,8 @@ function touchStart(e){
  if(drag||resize||e.touches.length!==1)return;
  const el=e.target.closest('.swatch,.block');if(!el)return;
  const source=el.classList.contains('swatch'),index=source?undefined:Number(el.dataset.index),color=source?colors.find(c=>c.hex===el.dataset.color):palette[index],t=e.changedTouches[0];if(!color)return;
- drag={id:t.identifier,type:source?'source':'board',color,el,index,x:t.clientX,y:t.clientY,lastX:t.clientX,lastY:t.clientY,moved:false,touch:true,target:null};
+ const bounds=el.getBoundingClientRect(),fraction=(v,start,size)=>Math.max(0,Math.min(1,(v-start)/Math.max(1,size)));
+ drag={id:t.identifier,type:source?'source':'board',color,el,index,x:t.clientX,y:t.clientY,lastX:t.clientX,lastY:t.clientY,moved:false,touch:true,target:null,anchorX:fraction(t.clientX,bounds.left,bounds.width),anchorY:fraction(t.clientY,bounds.top,bounds.height)};
  drag.timer=setTimeout(activateDrag,300);
 }
 [board,$('ringList')].forEach(el=>el.addEventListener('touchstart',touchStart,{passive:true}));

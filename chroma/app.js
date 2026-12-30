@@ -24,7 +24,25 @@ function add(color,index=palette.length){
 function remove(hex){palette=palette.filter(c=>c.hex!==hex);if(selected===hex)selected=null;normalize();render()}
 function move(from,to){if(from<0||from>=palette.length)return;const [item]=palette.splice(from,1);if(to>from)to--;palette.splice(Math.max(0,Math.min(palette.length,to)),0,item);render()}
 function toggle(c){if(palette.some(p=>p.hex===c.hex))remove(c.hex);else add(c)}
-function choose(hex){selected=selected===hex?null:hex;if(selected)document.dispatchEvent(new Event('chroma:shadelearned'));syncSelection();renderControls()}
+let shadeRevealTimer=0;
+function choose(hex){
+ const wasOpen=!!selected;
+ selected=selected===hex?null:hex;
+ clearTimeout(shadeRevealTimer);
+ if(selected)document.dispatchEvent(new Event('chroma:shadelearned'));
+ syncSelection();renderControls();
+ if(selected){
+  const target=selected,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Wait for the inline expansion to finish, then move just enough to reveal it.
+  shadeRevealTimer=setTimeout(()=>{
+   if(selected!==target||drag||resize)return;
+   const rect=controls.getBoundingClientRect();
+   const viewportBottom=window.visualViewport?window.visualViewport.offsetTop+window.visualViewport.height:innerHeight;
+   const distance=rect.bottom+16-viewportBottom;
+   if(distance>1)window.scrollBy({top:distance,behavior:reduced?'instant':'smooth'});
+  },wasOpen||reduced?0:400);
+ }
+}
 function syncSelection(){board.querySelectorAll('.block').forEach((b,i)=>{const on=palette[i]?.hex===selected;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});labels.querySelectorAll('.label-pick').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===selected)))}
 function renderRings(){
  $('ringList').innerHTML=rings.map(r=>'<div class="ring-row" aria-label="Ring '+Number(r.n)+' '+r.name+'"><div class="ring-label"><span>Ring '+Number(r.n)+'</span> — '+r.name+'</div><div class="ring-colors" style="--count:'+r.colors.length+'">'+r.colors.map(([name,hex])=>'<button class="swatch" data-color="'+hex+'" aria-label="'+name+', ring '+Number(r.n)+'" aria-pressed="false" title="'+name+'"><i style="background:'+hex+'"></i></button>').join('')+'</div><div class="ring-scroll-track" aria-hidden="true"><span></span></div></div>').join('');

@@ -224,7 +224,7 @@ $('reset').onclick=()=>{selected=null;palette=[];render()};
 [board,$('ringList')].forEach(el=>el.addEventListener('contextmenu',e=>{if(matchMedia('(pointer:coarse)').matches)e.preventDefault()}));
 renderRings();render();
 
-/* The shade invitation lives inside the palette tile and fades with its inset. */
+/* The shade invitation fades inside the palette tile while colors stay still. */
 (function initShadeCue(){
  const coarse=matchMedia('(hover:none),(pointer:coarse)').matches;
  function visible(el,threshold){
@@ -259,7 +259,7 @@ renderRings();render();
    copy=document.createElement('span');copy.className='shade-tile-cue';copy.setAttribute('aria-hidden','true');
    copy.textContent=coarse?'tap to adjust shade':'click to adjust shade';
    copy.style.color=accessibleInk(getComputedStyle(tile).backgroundColor);
-   tile.append(copy);tile.classList.add('shade-cue-pulse');
+   tile.append(copy);
    expiry=setTimeout(clear,6000);
   }
   function check(){

@@ -23,7 +23,7 @@ function add(color,index=palette.length){
 }
 function remove(hex){palette=palette.filter(c=>c.hex!==hex);if(selected===hex)selected=null;normalize();render()}
 function move(from,to){if(from<0||from>=palette.length)return;const [item]=palette.splice(from,1);if(to>from)to--;palette.splice(Math.max(0,Math.min(palette.length,to)),0,item);render()}
-function toggle(c){if(palette.some(p=>p.hex===c.hex))choose(c.hex);else add(c)}
+function toggle(c){if(palette.some(p=>p.hex===c.hex))remove(c.hex);else add(c)}
 function choose(hex){selected=selected===hex?null:hex;syncSelection();renderControls()}
 function syncSelection(){board.querySelectorAll('.block').forEach((b,i)=>{const on=palette[i]?.hex===selected;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});labels.querySelectorAll('.label-pick').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===selected)))}
 function renderRings(){

@@ -24,7 +24,7 @@ function add(color,index=palette.length){
 function remove(hex){palette=palette.filter(c=>c.hex!==hex);if(selected===hex)selected=null;normalize();render()}
 function move(from,to){if(from<0||from>=palette.length)return;const [item]=palette.splice(from,1);if(to>from)to--;palette.splice(Math.max(0,Math.min(palette.length,to)),0,item);render()}
 function toggle(c){if(palette.some(p=>p.hex===c.hex))remove(c.hex);else add(c)}
-function choose(hex){selected=selected===hex?null:hex;syncSelection();renderControls()}
+function choose(hex){selected=selected===hex?null:hex;if(selected)document.dispatchEvent(new Event('chroma:shadelearned'));syncSelection();renderControls()}
 function syncSelection(){board.querySelectorAll('.block').forEach((b,i)=>{const on=palette[i]?.hex===selected;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});labels.querySelectorAll('.label-pick').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===selected)))}
 function renderRings(){
  $('ringList').innerHTML=rings.map(r=>'<div class="ring-row" aria-label="Ring '+Number(r.n)+' '+r.name+'"><div class="ring-label"><span>Ring '+Number(r.n)+'</span> — '+r.name+'</div><div class="ring-colors" style="--count:'+r.colors.length+'">'+r.colors.map(([name,hex])=>'<button class="swatch" data-color="'+hex+'" aria-label="'+name+', ring '+Number(r.n)+'" aria-pressed="false" title="'+name+'"><i style="background:'+hex+'"></i></button>').join('')+'</div><div class="ring-scroll-track" aria-hidden="true"><span></span></div></div>').join('');
@@ -142,6 +142,7 @@ function activateDrag(){
  const existing=palette.find(c=>c.hex===drag.color.hex);
  if(!existing&&palette.length>=4){toast('Remove a color to add another');suppressClickUntil=Date.now()+400;finishDrag(true);return}
  drag.moved=true;
+ if(drag.type==='source')document.dispatchEvent(new Event('chroma:grablearned'));
  const bounds=drag.el.getBoundingClientRect(),ghost=document.createElement('div');
  ghost.className='drag-ghost'+(drag.touch?' touch-anchored':'');ghost.style.background=drag.type==='source'?drag.color.hex:displayHex(drag.color);
  const liftScale=drag.touch ? .85 : .7;
@@ -225,55 +226,63 @@ $('reset').onclick=()=>{selected=null;palette=[];render()};
 [board,$('ringList')].forEach(el=>el.addEventListener('contextmenu',e=>{if(matchMedia('(pointer:coarse)').matches)e.preventDefault()}));
 renderRings();render();
 
-/* A once-per-tab invitation, not a selection: wait until the palette and
-   its helper are visible, and stop the cue after any palette interaction. */
-(function initShadeCue(){
- const hint=$('shadeHint'),key='chroma:shade-cue-seen-v2';
- let seen=false,pending=0,expiry=0,first=null;
- try{seen=sessionStorage.getItem(key)==='1'}catch{}
- hint.textContent=matchMedia('(hover:none),(pointer:coarse)').matches?'tap a color to adjust its shade':'click a color to adjust its shade';
- function remember(){seen=true;try{sessionStorage.setItem(key,'1')}catch{}}
- function hide(){
-  clearTimeout(pending);pending=0;clearTimeout(expiry);expiry=0;
-  hint.classList.remove('is-cue-visible');hint.setAttribute('aria-hidden','true');
-  first?.classList.remove('shade-cue-pulse');first=null;
-  document.dispatchEvent(new Event('chroma:cuechange'));
- }
- function stop(){if(!seen)remember();hide()}
+/* Contextual hints teach two distinct gestures. They are not timed away:
+   the first demonstration plays once, while its text stays until learned. */
+(function initGestureCues(){
+ const coarse=matchMedia('(hover:none),(pointer:coarse)').matches;
+ const ringRow=$('ringList').querySelectorAll('.ring-row')[1];
+ const ringStrip=ringRow.querySelector('.ring-colors');
+ const ringHint=document.createElement('span');
+ ringHint.className='ring-cue';ringHint.textContent=coarse?'hold to grab':'drag a color';ringHint.setAttribute('aria-hidden','true');
+ ringRow.querySelector('.ring-label').append(ringHint);
+ const shadeHint=$('shadeHint');
+ shadeHint.textContent=coarse?'tap to adjust shade':'click to adjust shade';
  function visible(el,threshold){
   if(el.hidden)return false;
   const r=el.getBoundingClientRect(),header=document.querySelector('.site-masthead').getBoundingClientRect();
   return r.height>0&&Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,header.bottom))>=r.height*threshold;
  }
- function eligible(){return !seen&&!selected&&palette.length>0&&visible(board,.65)&&visible(hint,.7)&&document.visibilityState==='visible'}
- function check(){
-  if(!eligible()){clearTimeout(pending);pending=0;return}
-  if(pending)return;
-  pending=setTimeout(()=>{
-   pending=0;if(!eligible())return;
-   if(drag||resize){check();return}
-   first=board.querySelector('.block');if(!first)return;
-   remember();first.classList.add('shade-cue-pulse');
-   hint.classList.add('is-cue-visible');hint.setAttribute('aria-hidden','false');
-   document.dispatchEvent(new Event('chroma:cuechange'));
-   expiry=setTimeout(hide,5200);
-  },1200);
+ function getVisibleSwatch(){
+  const bounds=ringStrip.getBoundingClientRect();
+  return [...ringStrip.querySelectorAll('.swatch[aria-pressed=false]')].find(el=>{
+   const r=el.getBoundingClientRect();
+   return Math.min(r.right,bounds.right)-Math.max(r.left,bounds.left)>=r.width*.9;
+  });
  }
- [board,labels].forEach(el=>{
-  el.addEventListener('pointerdown',stop,{passive:true});
-  el.addEventListener('focusin',stop);
-  el.addEventListener('click',stop);
- });
- $('reset').addEventListener('click',stop);
+ function makeCue({key,hint,eligible,target,animation,event}){
+  let learned=false,shown=false,pending=0,pulsing=null;
+  try{learned=sessionStorage.getItem(key)==='1'}catch{}
+  function notify(){document.dispatchEvent(new Event('chroma:cuechange'))}
+  function stop(){
+   if(learned)return;learned=true;
+   try{sessionStorage.setItem(key,'1')}catch{}
+   clearTimeout(pending);pending=0;
+   hint.classList.remove('is-cue-visible');hint.setAttribute('aria-hidden','true');
+   pulsing?.classList.remove(animation);pulsing=null;notify();
+  }
+  function check(){
+   if(learned||shown)return;
+   if(!eligible()||document.visibilityState!=='visible'){clearTimeout(pending);pending=0;return}
+   if(pending)return;
+   pending=setTimeout(()=>{
+    pending=0;if(learned||shown||!eligible()||document.visibilityState!=='visible')return;
+    if(drag||resize){check();return}
+    shown=true;hint.classList.add('is-cue-visible');hint.setAttribute('aria-hidden','false');
+    pulsing=target();
+    if(pulsing){const el=pulsing;el.classList.add(animation);el.addEventListener('animationend',()=>{el.classList.remove(animation);if(pulsing===el)pulsing=null},{once:true})}
+    notify();
+   },1100);
+  }
+  document.addEventListener(event,stop);
+  return {check};
+ }
+ const ringCue=makeCue({key:'chroma:grab-learned-v1',hint:ringHint,eligible:()=>visible(ringRow,.9),target:getVisibleSwatch,animation:'ring-cue-pulse',event:'chroma:grablearned'});
+ const shadeCue=makeCue({key:'chroma:shade-learned-v1',hint:shadeHint,eligible:()=>!selected&&palette.length>0&&visible(board,.55)&&visible(shadeHint,.6),target:()=>board.querySelector('.block'),animation:'shade-cue-pulse',event:'chroma:shadelearned'});
+ function check(){ringCue.check();shadeCue.check()}
  if('IntersectionObserver' in window){
-  const observer=new IntersectionObserver(check,{threshold:[0,.65,.7,1]});observer.observe(board);observer.observe(hint);
+  const observer=new IntersectionObserver(check,{threshold:[0,.55,.6,.9,1]});[ringRow,board,shadeHint].forEach(el=>observer.observe(el));
  }
- window.addEventListener('scroll',check,{passive:true});
- window.addEventListener('resize',check);
- document.addEventListener('visibilitychange',check);
- document.addEventListener('chroma:palettechange',()=>{
-  if(first&&!first.isConnected)hide();
-  if(selected)stop();else check();
- });
+ window.addEventListener('scroll',check,{passive:true});window.addEventListener('resize',check);
+ document.addEventListener('visibilitychange',check);document.addEventListener('chroma:palettechange',check);
  check();
 })();

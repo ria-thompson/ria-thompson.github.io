@@ -1,4 +1,5 @@
 const $=id=>document.getElementById(id);
+const MAX_COLORS=6;
 const rings=[
 {n:'01',name:'Black',colors:[['Black','#141414']]},
 {n:'02',name:'Neutrals',colors:[['Midnight','#182333'],['Charcoal','#414344'],['Cool gray','#b0b3b0'],['Chalk','#efeee8'],['Oat','#ded6c6'],['Taupe','#a29498'],['Chocolate','#593a2c'],['Olive brown','#67522f']]},
@@ -13,7 +14,7 @@ function toast(message){$('toast').textContent=message;$('toast').classList.add(
 function normalize(){if(!palette.length)return;const total=palette.reduce((s,c)=>s+c.weight,0);palette.forEach(c=>c.weight=c.weight/total*100)}
 function add(color,index=palette.length){
  if(palette.some(p=>p.hex===color.hex))return;
- if(palette.length===4){toast('Remove a color to add another');return}
+ if(palette.length>=MAX_COLORS){toast('Six colors maximum. Remove one to add another');return}
  const portion=100/(palette.length+1);
  palette.forEach(p=>p.weight*=1-portion/100);
  palette.splice(Math.min(palette.length,Math.max(0,index)),0,{...color,weight:portion});
@@ -157,7 +158,7 @@ function startDrag(e,type,color,el,index){
 function activateDrag(){
  if(!drag||drag.moved)return;
  const existing=palette.find(c=>c.hex===drag.color.hex);
- if(!existing&&palette.length>=4){toast('Remove a color to add another');suppressClickUntil=Date.now()+400;finishDrag(true);return}
+ if(!existing&&palette.length>=MAX_COLORS){toast('Six colors maximum. Remove one to add another');suppressClickUntil=Date.now()+400;finishDrag(true);return}
  drag.moved=true;
  const bounds=drag.el.getBoundingClientRect(),ghost=document.createElement('div');
  ghost.className='drag-ghost'+(drag.touch?' touch-anchored':'');ghost.style.background=drag.type==='source'?drag.color.hex:displayHex(drag.color);

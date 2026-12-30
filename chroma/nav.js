@@ -21,14 +21,27 @@ info.addEventListener('click',()=>{
   const left=Math.max(a.left,b.left),top=Math.max(a.top,b.top),right=Math.min(a.right,b.right),bottom=Math.min(a.bottom,b.bottom);
   return right>left&&bottom>top?{left,top,right,bottom}:null;
  }
+ // Use plain rectangular inset masks rather than SVG path clip strings.
+ // Safari can fail to paint path() on the positioned text overlays.
+ const layers=new WeakMap();
  function draw(layer,boxes,r){
-  if(!boxes.length){layer.style.visibility='hidden';return}
-  const n=value=>Math.round(value*100)/100;
-  const path=boxes.map(b=>{const x=n(b.left-r.left),y=n(b.top-r.top),right=n(b.right-r.left),bottom=n(b.bottom-r.top);return 'M '+x+' '+y+' H '+right+' V '+bottom+' H '+x+' Z'}).join(' ');
-  const clip='path("'+path+'")';
-  if(!CSS.supports('clip-path',clip)&&!CSS.supports('-webkit-clip-path',clip)){layer.style.visibility='hidden';return}
-  if(layer.style.clipPath!==clip){layer.style.clipPath=clip;layer.style.webkitClipPath=clip}
-  layer.style.visibility='visible';
+  if(!layer)return;
+  let pool=layers.get(layer);
+  if(!pool){pool=[layer];layers.set(layer,pool)}
+  while(pool.length<boxes.length){
+   const copy=layer.cloneNode(true);
+   copy.setAttribute('aria-hidden','true');layer.after(copy);pool.push(copy);
+  }
+  const px=value=>Math.max(0,Math.round(value*100)/100)+'px';
+  pool.forEach((ink,i)=>{
+   if(i>=boxes.length){ink.style.visibility='hidden';return}
+   const b=boxes[i],clip='inset('+[px(b.top-r.top),px(r.right-b.right),px(r.bottom-b.bottom),px(b.left-r.left)].join(' ')+')';
+   ink.style.clipPath=clip;ink.style.webkitClipPath=clip;ink.style.visibility='visible';
+  });
+ }
+ function fullyCovered(rect,boxes){
+  // A completely dark surface needs no mask: make the actual name white.
+  return boxes.some(b=>b.left<=rect.left+.25&&b.right>=rect.right-.25&&b.top<=rect.top+.25&&b.bottom>=rect.bottom-.25);
  }
  function sync(){
   frame=0;
@@ -63,24 +76,23 @@ info.addEventListener('click',()=>{
   const masks=(rect,boxes)=>boxes.map(b=>intersect(rect,b)).filter(Boolean);
   [wordmark,...suffixes].forEach(el=>{
    const rect=el.getBoundingClientRect();
-   draw(el.querySelector('.logo-ink-accent'),masks(rect,red),rect);
-   draw(el.querySelector('.logo-ink-light'),masks(rect,white),rect);
+   const dark=masks(rect,white),fullDark=fullyCovered(rect,dark);
+   // On complete overlap, paint the base text itself. On partial overlap,
+   // keep the original lettering and reveal white ink only in dark regions.
+   el.style.color=fullDark?'#fff':'';
+   draw(el.querySelector('.logo-ink-accent'),fullDark?[]:masks(rect,red),rect);
+   draw(el.querySelector('.logo-ink-light'),fullDark?[]:dark,rect);
   });
   const icon=info.querySelector('.info-base').getBoundingClientRect();
-  function drawIcon(layer,boxes){
-   const clipped=masks(icon,boxes);
-   if(clipped.length!==1){draw(layer,clipped,icon);return}
-   const b=clipped[0],n=v=>Math.max(0,Math.round(v*100)/100)+'px';
-   const clip='inset('+[n(b.top-icon.top),n(icon.right-b.right),n(icon.bottom-b.bottom),n(b.left-icon.left)].join(' ')+')';
-   layer.style.clipPath=clip;layer.style.webkitClipPath=clip;layer.style.visibility='visible';
-  }
-  drawIcon(info.querySelector('.info-ink-accent'),textRed);
-  drawIcon(info.querySelector('.info-ink-light'),white);
+  draw(info.querySelector('.info-ink-accent'),masks(icon,textRed),icon);
+ draw(info.querySelector('.info-ink-light'),masks(icon,white),icon);
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
  sync();
  window.addEventListener('scroll',schedule,{passive:true});
  window.addEventListener('resize',schedule);
+ window.visualViewport?.addEventListener('scroll',schedule,{passive:true});
+ window.visualViewport?.addEventListener('resize',schedule,{passive:true});
  window.addEventListener('pageshow',sync);
  window.addEventListener('pageswap',()=>{document.querySelectorAll('.site-masthead .logo-ink,.site-masthead .info-ink').forEach(el=>el.style.visibility='hidden')});
  document.addEventListener('chroma:palettechange',schedule);

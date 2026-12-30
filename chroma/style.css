@@ -279,8 +279,8 @@ html{scrollbar-gutter:stable}
 .drag-ghost.over-target{box-shadow:0 2px 5px #0002}
 @keyframes swatch-lift{from{transform:translate(-50%,-50%) scale(.9)}to{transform:translate(-50%,-50%) scale(1)}}
 /* The thumb itself displays the precise adjusted color. */
-#shadeRange::-webkit-slider-thumb{width:26px;height:49px;border:2px solid #fff;border-radius:0;background:var(--thumb,var(--base,#bbb));box-shadow:0 0 0 1px #0002;backdrop-filter:none}
-#shadeRange::-moz-range-thumb{width:22px;height:45px;border:2px solid #fff;border-radius:0;background:var(--thumb,var(--base,#bbb));box-shadow:0 0 0 1px #0002}
+#shadeRange::-webkit-slider-thumb{box-sizing:border-box;width:28px;height:50px;border:2px solid #fff;border-radius:5px;background:var(--thumb,var(--base,#bbb));box-shadow:0 1px 2px #33242c12,0 3px 6px #33242c24;backdrop-filter:none}
+#shadeRange::-moz-range-thumb{box-sizing:border-box;width:28px;height:50px;border:2px solid #fff;border-radius:5px;background:var(--thumb,var(--base,#bbb));box-shadow:0 1px 2px #33242c12,0 3px 6px #33242c24;}
 @media(prefers-reduced-motion:reduce){.drag-ghost{animation:none;transition:none}}
 
 /* Normal header ink stays intact. Duplicate layers are clipped precisely

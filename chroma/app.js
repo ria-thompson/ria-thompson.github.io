@@ -57,7 +57,7 @@ function renderBoard(){
  board.classList.toggle('empty',!palette.length);board.innerHTML='';
  if(!palette.length){board.innerHTML='<span class="empty-message">Select a color</span>';return}
  let pos=0;palette.forEach((c,i)=>{
-  const el=document.createElement('button');el.className='block';el.style.background=displayHex(c);el.style.width=c.weight+'%';el.style.setProperty('--weight',c.weight);el.dataset.index=i;el.setAttribute('aria-label',c.name+', '+Math.round(c.weight)+' percent. Select or drag to reorder.');
+  const el=document.createElement('button');el.className='block';el.style.background=displayHex(c);el.style.width=c.weight+'%';el.style.setProperty('--weight',c.weight);el.dataset.index=i;el.setAttribute('aria-label',c.name+', '+Math.round(c.weight)+' percent. Select to adjust shade or drag to reorder.');
   el.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')startDrag(e,'board',c,el,i)});
   el.addEventListener('click',()=>{if(Date.now()>suppressClickUntil)choose(c.hex)});
   el.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&i>0){e.preventDefault();move(i,i-1);board.querySelectorAll('.block')[i-1]?.focus()}else if(e.key==='ArrowRight'&&i<palette.length-1){e.preventDefault();move(i,i+2);board.querySelectorAll('.block')[i+1]?.focus()}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove(c.hex)}});
@@ -113,7 +113,7 @@ function setTone(v){
 }
 shade.addEventListener('input',()=>setTone(+shade.value));$('shadeReset').onclick=()=>{shade.value=0;setTone(0)};
 function render(){syncRings();renderBoard();renderLabels();syncSelection();renderControls();$('reset').disabled=!palette.length;document.dispatchEvent(new Event('chroma:palettechange'))}
-function updateSizes(show=!!resize){let pos=0;board.querySelectorAll('.block').forEach((el,i)=>{const c=palette[i];el.style.width=c.weight+'%';el.style.setProperty('--weight',c.weight);el.setAttribute('aria-label',c.name+', '+Math.round(c.weight)+' percent. Select or drag to reorder.')});board.querySelectorAll('.divider-handle').forEach((el,i)=>{pos+=palette[i].weight;el.style.left=pos+'%';el.setAttribute('aria-valuenow',Math.round(palette[i].weight));el.setAttribute('aria-valuemax',Math.round(palette[i].weight+palette[i+1].weight-8))});updateLabels(show);document.dispatchEvent(new Event('chroma:palettechange'))}
+function updateSizes(show=!!resize){let pos=0;board.querySelectorAll('.block').forEach((el,i)=>{const c=palette[i];el.style.width=c.weight+'%';el.style.setProperty('--weight',c.weight);el.setAttribute('aria-label',c.name+', '+Math.round(c.weight)+' percent. Select to adjust shade or drag to reorder.')});board.querySelectorAll('.divider-handle').forEach((el,i)=>{pos+=palette[i].weight;el.style.left=pos+'%';el.setAttribute('aria-valuenow',Math.round(palette[i].weight));el.setAttribute('aria-valuemax',Math.round(palette[i].weight+palette[i+1].weight-8))});updateLabels(show);document.dispatchEvent(new Event('chroma:palettechange'))}
 function openGaps(){
  const d=drag;board.classList.add('dropping');d.from=palette.findIndex(c=>c.hex===d.color.hex);
  const blocks=[...board.querySelectorAll('.block')];
@@ -224,3 +224,56 @@ document.addEventListener('pointerup',e=>finishResize(e));document.addEventListe
 $('reset').onclick=()=>{selected=null;palette=[];render()};
 [board,$('ringList')].forEach(el=>el.addEventListener('contextmenu',e=>{if(matchMedia('(pointer:coarse)').matches)e.preventDefault()}));
 renderRings();render();
+
+/* A once-per-tab invitation, not a selection: wait until the palette and
+   its helper are visible, and stop the cue after any palette interaction. */
+(function initShadeCue(){
+ const hint=$('shadeHint'),key='chroma:shade-cue-seen';
+ let seen=false,pending=0,expiry=0,first=null;
+ try{seen=sessionStorage.getItem(key)==='1'}catch{}
+ hint.textContent=matchMedia('(hover:none),(pointer:coarse)').matches?'tap to adjust shade':'click to adjust shade';
+ function remember(){seen=true;try{sessionStorage.setItem(key,'1')}catch{}}
+ function hide(){
+  clearTimeout(pending);pending=0;clearTimeout(expiry);expiry=0;
+  hint.classList.remove('is-cue-visible');hint.setAttribute('aria-hidden','true');
+  first?.classList.remove('shade-cue-pulse');first=null;
+  document.dispatchEvent(new Event('chroma:cuechange'));
+ }
+ function stop(){if(!seen)remember();hide()}
+ function visible(el,threshold){
+  if(el.hidden)return false;
+  const r=el.getBoundingClientRect(),header=document.querySelector('.site-masthead').getBoundingClientRect();
+  return r.height>0&&Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,header.bottom))>=r.height*threshold;
+ }
+ function eligible(){return !seen&&!selected&&palette.length>0&&visible(board,.65)&&visible(hint,.7)&&document.visibilityState==='visible'}
+ function check(){
+  if(!eligible()){clearTimeout(pending);pending=0;return}
+  if(pending)return;
+  pending=setTimeout(()=>{
+   pending=0;if(!eligible())return;
+   if(drag||resize){check();return}
+   first=board.querySelector('.block');if(!first)return;
+   remember();first.classList.add('shade-cue-pulse');
+   hint.classList.add('is-cue-visible');hint.setAttribute('aria-hidden','false');
+   document.dispatchEvent(new Event('chroma:cuechange'));
+   expiry=setTimeout(hide,3600);
+  },1500);
+ }
+ [board,labels].forEach(el=>{
+  el.addEventListener('pointerdown',stop,{passive:true});
+  el.addEventListener('focusin',stop);
+  el.addEventListener('click',stop);
+ });
+ $('reset').addEventListener('click',stop);
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(check,{threshold:[0,.65,.7,1]});observer.observe(board);observer.observe(hint);
+ }
+ window.addEventListener('scroll',check,{passive:true});
+ window.addEventListener('resize',check);
+ document.addEventListener('visibilitychange',check);
+ document.addEventListener('chroma:palettechange',()=>{
+  if(first&&!first.isConnected)hide();
+  if(selected)stop();else check();
+ });
+ check();
+})();

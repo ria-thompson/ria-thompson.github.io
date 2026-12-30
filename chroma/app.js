@@ -112,8 +112,9 @@ function activateDrag(){
  drag.moved=true;
  const bounds=drag.el.getBoundingClientRect(),ghost=document.createElement('div');
  ghost.className='drag-ghost'+(drag.touch?' touch-anchored':'');ghost.style.background=drag.type==='source'?drag.color.hex:displayHex(drag.color);
- ghost.style.width=(bounds.width*.7)+'px';ghost.style.height=(bounds.height*.7)+'px';
- if(drag.touch){ghost.style.transformOrigin=(drag.anchorX*100)+'% '+(drag.anchorY*100)+'%';drag.ghostWidth=bounds.width*.7;drag.ghostHeight=bounds.height*.7}
+ const liftScale=drag.touch ? .85 : .7;
+ ghost.style.width=(bounds.width*liftScale)+'px';ghost.style.height=(bounds.height*liftScale)+'px';
+ if(drag.touch){ghost.style.transformOrigin=(drag.anchorX*100)+'% '+(drag.anchorY*100)+'%';drag.ghostWidth=bounds.width*liftScale;drag.ghostHeight=bounds.height*liftScale}
  document.body.appendChild(ghost);drag.ghost=ghost;
  drag.el.classList.add('moving');openGaps();
  if(drag.touch)haptic(12);

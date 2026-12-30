@@ -33,7 +33,7 @@ info.addEventListener('click',()=>{
  function sync(){
   frame=0;
   const scrolled=window.scrollY>0;
-  const red=[],white=[];
+  const red=[],textRed=[],white=[];
   if(scrolled){
    page.querySelectorAll('.swatch:not(.moving) i,.board .block:not(.drag-removed),.label-pick i').forEach(el=>{
     const color=getComputedStyle(el).backgroundColor,rect=el.getBoundingClientRect();
@@ -46,11 +46,17 @@ info.addEventListener('click',()=>{
     const clipped=el.querySelector('.shade-clip')||el.closest('.about-clip,.labels,.shade-clip');
     const bounds=clipped?intersect(el.getBoundingClientRect(),clipped.getBoundingClientRect()):el.getBoundingClientRect();
     if(!bounds)return;
+    // Limit measurement to visible text near the masthead, not the full page.
+    if(!intersect(bounds,document.querySelector('.site-masthead').getBoundingClientRect()))return;
     const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
     for(let node=walker.nextNode();node;node=walker.nextNode()){
      if(!node.textContent.trim())continue;
-     const range=document.createRange();range.selectNodeContents(node);
-     for(const line of range.getClientRects()){const rect=intersect(bounds,line);if(rect)red.push(rect)}
+     const range=document.createRange();
+     // Word ranges omit inter-word whitespace and empty trailing line regions.
+     for(const match of node.textContent.matchAll(/\S+/g)){
+      range.setStart(node,match.index);range.setEnd(node,match.index+match[0].length);
+      for(const line of range.getClientRects()){const rect=intersect(bounds,line);if(rect){red.push(rect);textRed.push(rect)}}
+     }
     }
    });
   }
@@ -60,9 +66,10 @@ info.addEventListener('click',()=>{
    draw(el.querySelector('.logo-ink-accent'),masks(rect,red),rect);
    draw(el.querySelector('.logo-ink-light'),masks(rect,white),rect);
   });
-  const icon=info.querySelector('.info-base').getBoundingClientRect();
-  draw(info.querySelector('.info-ink-accent'),masks(icon,red),icon);
-  draw(info.querySelector('.info-ink-light'),masks(icon,white),icon);
+  const iconAccent=info.querySelector('.info-ink-accent'),iconLight=info.querySelector('.info-ink-light');
+  const accentRect=iconAccent.getBoundingClientRect(),lightRect=iconLight.getBoundingClientRect();
+  draw(iconAccent,masks(accentRect,textRed),accentRect);
+  draw(iconLight,masks(lightRect,white),lightRect);
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
  sync();

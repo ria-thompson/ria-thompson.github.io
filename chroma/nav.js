@@ -66,10 +66,16 @@ info.addEventListener('click',()=>{
    draw(el.querySelector('.logo-ink-accent'),masks(rect,red),rect);
    draw(el.querySelector('.logo-ink-light'),masks(rect,white),rect);
   });
-  const iconAccent=info.querySelector('.info-ink-accent'),iconLight=info.querySelector('.info-ink-light');
-  const accentRect=iconAccent.getBoundingClientRect(),lightRect=iconLight.getBoundingClientRect();
-  draw(iconAccent,masks(accentRect,textRed),accentRect);
-  draw(iconLight,masks(lightRect,white),lightRect);
+  const icon=info.querySelector('.info-base').getBoundingClientRect();
+  function drawIcon(layer,boxes){
+   const clipped=masks(icon,boxes);
+   if(clipped.length!==1){draw(layer,clipped,icon);return}
+   const b=clipped[0],n=v=>Math.max(0,Math.round(v*100)/100)+'px';
+   const clip='inset('+[n(b.top-icon.top),n(icon.right-b.right),n(icon.bottom-b.bottom),n(b.left-icon.left)].join(' ')+')';
+   layer.style.clipPath=clip;layer.style.webkitClipPath=clip;layer.style.visibility='visible';
+  }
+  drawIcon(info.querySelector('.info-ink-accent'),textRed);
+  drawIcon(info.querySelector('.info-ink-light'),white);
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
  sync();

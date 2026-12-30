@@ -468,3 +468,15 @@ html{scrollbar-gutter:stable}
 @media(max-width:819px) and (hover:none),(max-width:819px) and (pointer:coarse){
  .site-masthead #backPortfolio:hover:not(:focus-visible){color:transparent}
 }
+
+/* Keep the working surface compact on desktop; mobile rhythm is unchanged. */
+@media(min-width:820px){
+ .chroma-surface .shell{column-gap:clamp(28px,3vw,44px)}
+ .chroma-surface .palette .ring-row{margin-bottom:18px}
+ .chroma-surface .palette .ring-row:last-child{margin-bottom:0}
+}
+/* Even if an older cached script injects the retired ring cue, never show it.
+   Palette and ring colors stay still on arrival; the copy alone fades. */
+.ring-label .ring-cue{display:none!important}
+.ring-colors .swatch.ring-cue-pulse:not(.moving)[aria-pressed=false] i,
+.board:not(.dropping) .block.shade-cue-pulse[aria-pressed=false]::before{animation:none!important}

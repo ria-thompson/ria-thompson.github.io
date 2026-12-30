@@ -85,7 +85,7 @@ body{background:#fff}
 .label .percentage{display:inline-block;text-align:right;width:4.6ch;white-space:nowrap;margin-left:4px}
 .label .percentage.is-hidden{visibility:hidden}
 @media(min-width:820px){
- .chroma-surface .shell{display:grid;grid-template-columns:minmax(0,.76fr) minmax(0,1fr);column-gap:clamp(40px,6vw,90px);row-gap:0;align-content:start}
+ .chroma-surface .shell{display:grid;grid-template-columns:minmax(0,.76fr) minmax(0,1fr);column-gap:24px;row-gap:0;align-content:start}
  .chroma-intro{grid-column:1/-1}
  .chroma-surface .palette,.chroma-surface .work{padding:32px 0 0}
  .chroma-surface .board-heading{margin:-10px 0 8px}
@@ -441,7 +441,6 @@ html{scrollbar-gutter:stable}
 
 /* Keep the working surface compact on desktop; mobile rhythm is unchanged. */
 @media(min-width:820px){
- .chroma-surface .shell{column-gap:var(--page-gutter)}
  .chroma-surface .palette .ring-row{margin-bottom:18px}
  .chroma-surface .palette .ring-row:last-child{margin-bottom:0}
 }

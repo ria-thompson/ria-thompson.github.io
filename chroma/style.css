@@ -395,3 +395,22 @@ html{scrollbar-gutter:stable}
  .shade-hint{transition:none}
  .board:not(.dropping) .block.shade-cue-pulse[aria-pressed=false]::before{animation:none}
 }
+
+/* Onboarding lives beside the interaction rather than introducing a new row. */
+.ring-label .ring-cue{
+ margin-left:auto;margin-right:0;font-size:13px;font-weight:400;color:#41413f;
+ white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;
+ transition:opacity .45s ease,visibility 0s linear .45s;
+}
+.ring-label .ring-cue.is-cue-visible{opacity:1;visibility:visible;transition:opacity .45s ease}
+.ring-colors .swatch.ring-cue-pulse:not(.moving)[aria-pressed=false] i{
+ animation:grab-invitation 2.2s cubic-bezier(.25,.55,.25,1) both;
+}
+@keyframes grab-invitation{
+ 0%,100%{transform:translateY(0) scale(1);box-shadow:none}
+ 35%,62%{transform:translateY(-2px) scale(.85);box-shadow:0 4px 8px #0003}
+}
+@media(prefers-reduced-motion:reduce){
+ .ring-label .ring-cue{transition:none}
+ .ring-colors .swatch.ring-cue-pulse:not(.moving)[aria-pressed=false] i{animation:none}
+}

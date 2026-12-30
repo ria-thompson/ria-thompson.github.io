@@ -384,12 +384,12 @@ html{scrollbar-gutter:stable}
 }
 
 /* The helper is quiet and transient; the inset animation never selects a color. */
-.shade-hint{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s linear .45s}
+.shade-hint{opacity:0;visibility:hidden;pointer-events:none;color:#41413f;transition:opacity .45s ease,visibility 0s linear .45s}
 .shade-hint.is-cue-visible{opacity:1;visibility:visible;transition:opacity .45s ease}
-.board:not(.dropping) .block.shade-cue-pulse[aria-pressed=false]::before{animation:shade-invitation 1.4s cubic-bezier(.25,.55,.25,1) both}
+.board:not(.dropping) .block.shade-cue-pulse[aria-pressed=false]::before{animation:shade-invitation 2.2s cubic-bezier(.25,.55,.25,1) both}
 @keyframes shade-invitation{
  0%,100%{box-shadow:inset 0 0 0 0 #fff}
- 42%,58%{box-shadow:inset 0 0 0 4px #fff}
+ 35%,65%{box-shadow:inset 0 0 0 6px #fff}
 }
 @media(prefers-reduced-motion:reduce){
  .shade-hint{transition:none}

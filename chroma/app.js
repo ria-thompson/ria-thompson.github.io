@@ -153,8 +153,7 @@ function finishDrag(cancel=false){
  if(cancel||d.target===null){document.dispatchEvent(new Event('chroma:palettechange'));return}
  const index=palette.findIndex(c=>c.hex===d.color.hex);
  if(index>=0)move(index,d.target);else add(d.color,d.target);
- const placed=board.querySelectorAll('.block')[palette.findIndex(c=>c.hex===d.color.hex)];
- if(placed&&!matchMedia('(prefers-reduced-motion: reduce)').matches)placed.animate([{transform:'scale(.97)'},{transform:'scale(1)'}],{duration:180,easing:'cubic-bezier(.22,.75,.25,1)'});
+
  if(d.touch)haptic(14);
 }
 document.addEventListener('pointermove',dragMove,{passive:false});

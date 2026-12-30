@@ -310,3 +310,7 @@ html{scrollbar-gutter:stable}
 .board:not(.dropping) .block[aria-pressed=false]:active::before{box-shadow:inset 0 0 0 8px #fff}
 .board:not(.dropping) .block[aria-pressed=true]:active::after{box-shadow:inset 0 0 0 8px #fff,inset 0 0 0 9px #252522}
 @media(prefers-reduced-motion:reduce){.board .block::before{transition:none}}
+
+/* During reordering the palette is one uninterrupted surface, apart from the drop recess. */
+.board.dropping .block::before,.board.dropping .block::after{display:none}
+.board.dropping .block{opacity:1}

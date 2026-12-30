@@ -330,15 +330,15 @@ html{scrollbar-gutter:stable}
 
 /* Compact phone workspace: more room to see the rings and composition together. */
 @media(max-width:819px){
-  .swatch{height:34px}
-  .ring-label{margin-bottom:6px}
-  .ring-row{margin-bottom:12px}
+  .swatch{height:42px}
+  .ring-label{margin-bottom:4px}
+  .ring-row{margin-bottom:8px}
   .ring-row:last-child{margin-bottom:0}
   .chroma-surface .work{padding-top:20px}
   .board-heading{margin-bottom:8px}
   .chroma-surface .board{
     height:clamp(184px,57vw,300px);
-    height:min(clamp(184px,57vw,300px),max(150px,calc(100svh - 410px)));
+    height:min(clamp(184px,57vw,300px),max(150px,calc(100svh - 422px)));
   }
 }
 

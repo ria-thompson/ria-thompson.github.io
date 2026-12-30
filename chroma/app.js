@@ -228,10 +228,10 @@ renderRings();render();
 /* A once-per-tab invitation, not a selection: wait until the palette and
    its helper are visible, and stop the cue after any palette interaction. */
 (function initShadeCue(){
- const hint=$('shadeHint'),key='chroma:shade-cue-seen';
+ const hint=$('shadeHint'),key='chroma:shade-cue-seen-v2';
  let seen=false,pending=0,expiry=0,first=null;
  try{seen=sessionStorage.getItem(key)==='1'}catch{}
- hint.textContent=matchMedia('(hover:none),(pointer:coarse)').matches?'tap to adjust shade':'click to adjust shade';
+ hint.textContent=matchMedia('(hover:none),(pointer:coarse)').matches?'tap a color to adjust its shade':'click a color to adjust its shade';
  function remember(){seen=true;try{sessionStorage.setItem(key,'1')}catch{}}
  function hide(){
   clearTimeout(pending);pending=0;clearTimeout(expiry);expiry=0;
@@ -256,8 +256,8 @@ renderRings();render();
    remember();first.classList.add('shade-cue-pulse');
    hint.classList.add('is-cue-visible');hint.setAttribute('aria-hidden','false');
    document.dispatchEvent(new Event('chroma:cuechange'));
-   expiry=setTimeout(hide,3600);
-  },1500);
+   expiry=setTimeout(hide,5200);
+  },1200);
  }
  [board,labels].forEach(el=>{
   el.addEventListener('pointerdown',stop,{passive:true});

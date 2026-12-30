@@ -15,18 +15,32 @@
         if(!bounds)return;
         const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
         for(let node=walker.nextNode();node;node=walker.nextNode()){
-          if(!node.textContent.trim())continue;
-          const range=document.createRange();range.selectNodeContents(node);
-          for(const line of range.getClientRects()){const box=overlap(bounds,line);if(box)boxes.push(box)}
+          if(!node.textContent.trim()||node.parentElement?.closest('.sr-only,[hidden],[aria-hidden="true"]'))continue;
+          // Separate real text runs so the empty spaces between words stay black.
+          const range=document.createRange();
+          for(const match of node.textContent.matchAll(/\S+/gu)){
+            range.setStart(node,match.index);range.setEnd(node,match.index+match[0].length);
+            for(const line of range.getClientRects()){const box=overlap(bounds,line);if(box)boxes.push(box)}
+          }
         }
       });
     }
     if(!boxes.length){ink.style.visibility='hidden';return}
     const n=v=>Math.round(v*100)/100;
     const path=boxes.map(b=>'M '+n(b.left-r.left)+' '+n(b.top-r.top)+' H '+n(b.right-r.left)+' V '+n(b.bottom-r.top)+' H '+n(b.left-r.left)+' Z').join(' ');
-    const clip='path("'+path+'")';
+    let clip='path("'+path+'")';
+    if(!CSS.supports('clip-path',clip)&&!CSS.supports('-webkit-clip-path',clip)){
+      // Retrace the connector between each rectangle for a multi-region polygon fallback.
+      const points=['0px 0px'];
+      for(const b of boxes){
+        const x=n(b.left-r.left),y=n(b.top-r.top),right=n(b.right-r.left),bottom=n(b.bottom-r.top);
+        points.push(x+'px '+y+'px',right+'px '+y+'px',right+'px '+bottom+'px',x+'px '+bottom+'px',x+'px '+y+'px','0px 0px');
+      }
+      clip='polygon('+points.join(',')+')';
+    }
     if(!CSS.supports('clip-path',clip)&&!CSS.supports('-webkit-clip-path',clip)){ink.style.visibility='hidden';return}
-    ink.style.clipPath=clip;ink.style.webkitClipPath=clip;ink.style.visibility='visible';
+    if(ink.style.clipPath!==clip){ink.style.clipPath=clip;ink.style.webkitClipPath=clip}
+    ink.style.visibility='visible';
   }
   function sync(){
     frame=0;const bottom=hero.getBoundingClientRect().bottom;
@@ -59,6 +73,8 @@
   });
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',fitShortPage);
+  window.visualViewport?.addEventListener('scroll',schedule,{passive:true});
+  window.visualViewport?.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('pageshow',fitShortPage);
   window.addEventListener('pagereveal',event=>{
     sync();

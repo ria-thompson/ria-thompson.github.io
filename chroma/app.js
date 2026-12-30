@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-const MAX_COLORS=6;
+const { MAX_COLORS, MIN_SHARE, LIMIT_MESSAGE, displayHex } = ChromaPalette;
 const rings=[
 {n:'01',name:'Black',colors:[['Black','#141414']]},
 {n:'02',name:'Neutrals',colors:[['Midnight','#182333'],['Charcoal','#414344'],['Cool gray','#b0b3b0'],['Chalk','#efeee8'],['Oat','#ded6c6'],['Taupe','#a29498'],['Chocolate','#593a2c'],['Olive brown','#67522f']]},
@@ -11,21 +11,30 @@ let palette=[{...colors.find(c=>c.name==='Olive'),weight:70},{...colors.find(c=>
 let selected=null,drag=null,resize=null,toastTimer,suppressClickUntil=0,autoFrame=0;
 const board=$('board'),labels=$('labels'),controls=$('paletteControls'),shade=$('shadeRange');
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2300)}
-function normalize(){if(!palette.length)return;const total=palette.reduce((s,c)=>s+c.weight,0);palette.forEach(c=>c.weight=c.weight/total*100)}
-function add(color,index=palette.length){
- if(palette.some(p=>p.hex===color.hex))return;
- if(palette.length>=MAX_COLORS){toast('Six colors maximum. Remove one to add another');return}
- const portion=100/(palette.length+1);
- palette.forEach(p=>p.weight*=1-portion/100);
- palette.splice(Math.min(palette.length,Math.max(0,index)),0,{...color,weight:portion});
- const deficit=palette.reduce((s,p)=>s+Math.max(0,8-p.weight),0),surplus=palette.reduce((s,p)=>s+Math.max(0,p.weight-8),0);
- if(deficit&&surplus)palette.forEach(p=>p.weight=p.weight<8?8:p.weight-deficit*(p.weight-8)/surplus);
- normalize();render();
+// Palette commands update state first, then render the interface.
+function add(color, index = palette.length) {
+  if (palette.some(item => item.hex === color.hex)) return;
+  if (palette.length >= MAX_COLORS) {
+    toast(LIMIT_MESSAGE);
+    return;
+  }
+  if (ChromaPalette.add(palette, color, index)) render();
 }
-function remove(hex){palette=palette.filter(c=>c.hex!==hex);if(selected===hex)selected=null;normalize();render()}
-function move(from,to){if(from<0||from>=palette.length)return;const [item]=palette.splice(from,1);if(to>from)to--;palette.splice(Math.max(0,Math.min(palette.length,to)),0,item);render()}
+
+function remove(hex) {
+  palette = palette.filter(color => color.hex !== hex);
+  if (selected === hex) selected = null;
+  ChromaPalette.normalize(palette);
+  render();
+}
+
+function move(from, to) {
+  if (ChromaPalette.move(palette, from, to)) render();
+}
+
 function toggle(c){if(palette.some(p=>p.hex===c.hex))remove(c.hex);else add(c)}
 let shadeRevealTimer=0;
+/* Palette selection and inline shade controls */
 function choose(hex){
  const wasOpen=!!selected;
  selected=selected===hex?null:hex;
@@ -44,7 +53,8 @@ function choose(hex){
   },wasOpen||reduced?0:400);
  }
 }
-function syncSelection(){board.querySelectorAll('.block').forEach((b,i)=>{const on=palette[i]?.hex===selected;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});labels.querySelectorAll('.label-pick').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===selected)))}
+function syncSelection(){board.querySelectorAll('.block').forEach((b,i)=>{const on=palette[i]?.hex===selected;b.setAttribute('aria-pressed',String(on))});labels.querySelectorAll('.label-pick').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===selected)))}
+/* Render the color rings and their scroll affordances */
 function renderRings(){
  $('ringList').innerHTML=rings.map(r=>'<div class="ring-row" aria-label="Ring '+Number(r.n)+' '+r.name+'"><div class="ring-label"><span>Ring '+Number(r.n)+'</span> — '+r.name+'</div><div class="ring-colors" style="--count:'+r.colors.length+'">'+r.colors.map(([name,hex])=>'<button class="swatch" data-color="'+hex+'" aria-label="'+name+', ring '+Number(r.n)+'" aria-pressed="false" title="'+name+'"><i style="background:'+hex+'"></i></button>').join('')+'</div><div class="ring-scroll-track" aria-hidden="true"><span></span></div></div>').join('');
  $('ringList').querySelectorAll('.swatch').forEach(b=>{const c=colors.find(x=>x.hex===b.dataset.color);b.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')startDrag(e,'source',c,b)});b.addEventListener('click',()=>{if(Date.now()>suppressClickUntil)toggle(c)})});
@@ -72,6 +82,7 @@ function renderRings(){
  });
 }
 function syncRings(){$('ringList').querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',String(palette.some(p=>p.hex===b.dataset.color))))}
+/* Render the composition canvas and legend */
 function renderBoard(){
  board.classList.toggle('empty',!palette.length);board.innerHTML='';
  if(!palette.length){board.innerHTML='<span class="empty-message">Select a color</span>';return}
@@ -82,16 +93,13 @@ function renderBoard(){
   el.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&i>0){e.preventDefault();move(i,i-1);board.querySelectorAll('.block')[i-1]?.focus()}else if(e.key==='ArrowRight'&&i<palette.length-1){e.preventDefault();move(i,i+2);board.querySelectorAll('.block')[i+1]?.focus()}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove(c.hex)}});
   board.appendChild(el);pos+=c.weight;
   if(i<palette.length-1){
-   const h=document.createElement('div');h.className='divider-handle';h.style.left=pos+'%';h.dataset.boundary=i;h.setAttribute('role','slider');h.tabIndex=0;h.setAttribute('aria-label','Adjust proportions between '+c.name+' and '+palette[i+1].name);h.setAttribute('aria-valuemin','8');h.setAttribute('aria-valuemax',Math.round(c.weight+palette[i+1].weight-8));h.setAttribute('aria-valuenow',Math.round(c.weight));
+   const h=document.createElement('div');h.className='divider-handle';h.style.left=pos+'%';h.dataset.boundary=i;h.setAttribute('role','slider');h.tabIndex=0;h.setAttribute('aria-label','Adjust proportions between '+c.name+' and '+palette[i+1].name);h.setAttribute('aria-valuemin',String(MIN_SHARE));h.setAttribute('aria-valuemax',Math.round(c.weight+palette[i+1].weight-MIN_SHARE));h.setAttribute('aria-valuenow',Math.round(c.weight));
    h.addEventListener('pointerdown',e=>startResize(e,i,h));h.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();changeBoundary(i,palette[i].weight+(e.key==='ArrowRight'?5:-5));updateSizes(true);}});
    board.appendChild(h);
   }
  });
 }
-function percentages(){
- let values=palette.map(p=>Math.floor(p.weight)),remainder=100-values.reduce((a,b)=>a+b,0);
- palette.map((p,i)=>({i,f:p.weight-Math.floor(p.weight)})).sort((a,b)=>b.f-a.f).slice(0,Math.max(0,remainder)).forEach(x=>values[x.i]++);return values;
-}
+function percentages() { return ChromaPalette.percentages(palette); }
 function renderLabels(){
  const values=percentages();
  labels.innerHTML=palette.map((c,i)=>'<div class="label"><button class="label-pick" data-color="'+c.hex+'" aria-label="Adjust '+c.name+'" aria-pressed="'+(selected===c.hex)+'"><i style="background:'+displayHex(c)+'"></i><span class="label-text"><strong>'+c.name+'</strong><span class="meta">Ring '+Number(c.ring)+'<span class="percentage is-hidden">'+values[i]+'%</span></span></span></button><button class="remove" data-color="'+c.hex+'" aria-label="Remove '+c.name+'" title="Remove '+c.name+'"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>').join('');
@@ -100,19 +108,6 @@ function renderLabels(){
 }
 function updateLabels(show=false){const values=percentages();labels.querySelectorAll('.percentage').forEach((p,i)=>{p.textContent=values[i]+'%';p.classList.toggle('is-hidden',!show)})}
 function selectedIndex(){return palette.findIndex(c=>c.hex===selected)}
-// Small, editorial lightness limits: preserve each base swatch's HSL hue and
-// saturation. The rings are qualitative styling categories, not numeric classifications.
-const toneLimits={'01':.02,'02':.04,'03':.045,'04':.05};
-function displayHex(c,tone=c.tone||0){
- if(!tone)return c.hex;
- const n=parseInt(c.hex.slice(1),16),rgb=[n>>16,(n>>8)&255,n&255].map(v=>v/255);
- const lo=Math.min(...rgb),hi=Math.max(...rgb),l=(lo+hi)/2,chroma=hi-lo;
- const limit=toneLimits[c.ring]??.04;
- const next=Math.max(.025,Math.min(.97,l-Math.max(-100,Math.min(100,tone))/100*limit));
- const sat=chroma?chroma/(1-Math.abs(2*l-1)):0;
- const newChroma=sat*(1-Math.abs(2*next-1)),scale=chroma?newChroma/chroma:0;
- return '#'+rgb.map(v=>Math.max(0,Math.min(255,Math.round((next+(v-l)*scale)*255))).toString(16).padStart(2,'0')).join('');
-}
 function haptic(duration=9){try{navigator.vibrate?.(duration)}catch{}}
 function renderControls(){
  const c=palette[selectedIndex()];controls.classList.toggle('is-open',!!c);controls.inert=!c;controls.setAttribute('aria-hidden',String(!c));
@@ -131,7 +126,8 @@ function setTone(v){
 }
 shade.addEventListener('input',()=>setTone(+shade.value));$('shadeReset').onclick=()=>{shade.value=0;setTone(0)};
 function render(){syncRings();renderBoard();renderLabels();syncSelection();renderControls();$('reset').disabled=!palette.length;document.dispatchEvent(new Event('chroma:palettechange'))}
-function updateSizes(show=!!resize){let pos=0;board.querySelectorAll('.block').forEach((el,i)=>{const c=palette[i];el.style.width=c.weight+'%';el.style.setProperty('--weight',c.weight);el.setAttribute('aria-label',c.name+', '+Math.round(c.weight)+' percent. Select to adjust shade or drag to reorder.')});board.querySelectorAll('.divider-handle').forEach((el,i)=>{pos+=palette[i].weight;el.style.left=pos+'%';el.setAttribute('aria-valuenow',Math.round(palette[i].weight));el.setAttribute('aria-valuemax',Math.round(palette[i].weight+palette[i+1].weight-8))});updateLabels(show);document.dispatchEvent(new Event('chroma:palettechange'))}
+function updateSizes(show=!!resize){let pos=0;board.querySelectorAll('.block').forEach((el,i)=>{const c=palette[i];el.style.width=c.weight+'%';el.style.setProperty('--weight',c.weight);el.setAttribute('aria-label',c.name+', '+Math.round(c.weight)+' percent. Select to adjust shade or drag to reorder.')});board.querySelectorAll('.divider-handle').forEach((el,i)=>{pos+=palette[i].weight;el.style.left=pos+'%';el.setAttribute('aria-valuenow',Math.round(palette[i].weight));el.setAttribute('aria-valuemax',Math.round(palette[i].weight+palette[i+1].weight-MIN_SHARE))});updateLabels(show);document.dispatchEvent(new Event('chroma:palettechange'))}
+/* Drag-and-drop: one moving recess in a continuous composition */
 function openGaps(){
  const d=drag;board.classList.add('dropping');d.from=palette.findIndex(c=>c.hex===d.color.hex);
  const blocks=[...board.querySelectorAll('.block')];
@@ -158,7 +154,7 @@ function startDrag(e,type,color,el,index){
 function activateDrag(){
  if(!drag||drag.moved)return;
  const existing=palette.find(c=>c.hex===drag.color.hex);
- if(!existing&&palette.length>=MAX_COLORS){toast('Six colors maximum. Remove one to add another');suppressClickUntil=Date.now()+400;finishDrag(true);return}
+ if(!existing&&palette.length>=MAX_COLORS){toast(LIMIT_MESSAGE);suppressClickUntil=Date.now()+400;finishDrag(true);return}
  drag.moved=true;
  const bounds=drag.el.getBoundingClientRect(),ghost=document.createElement('div');
  ghost.className='drag-ghost'+(drag.touch?' touch-anchored':'');ghost.style.background=drag.type==='source'?drag.color.hex:displayHex(drag.color);
@@ -229,7 +225,8 @@ document.addEventListener('touchmove',e=>{
 },{passive:false});
 document.addEventListener('touchend',e=>{if(!drag?.touch||!matchingTouch(e))return;if(drag.moved&&e.cancelable)e.preventDefault();finishDrag()},{passive:false});
 document.addEventListener('touchcancel',e=>{if(drag?.touch&&matchingTouch(e))finishDrag(true)});
-function changeBoundary(i,next){const total=palette[i].weight+palette[i+1].weight;next=Math.max(8,Math.min(total-8,next));palette[i].weight=next;palette[i+1].weight=total-next}
+/* Resize adjacent palette colors */
+function changeBoundary(i, next) { ChromaPalette.changeBoundary(palette, i, next); }
 function startResize(e,i,el){if(e.button!==0||drag||resize)return;e.stopPropagation();resize={id:e.pointerId,i,start:e.clientX,startY:e.clientY,weight:palette[i].weight,width:board.clientWidth,el,touch:e.pointerType==='touch',moved:false};el.setPointerCapture(e.pointerId)}
 document.addEventListener('pointermove',e=>{
  if(!resize||resize.id!==e.pointerId)return;
@@ -259,7 +256,7 @@ renderRings();render();
   try{learned=sessionStorage.getItem(key)==='1'}catch{}
   function clear(){
    clearTimeout(pending);clearTimeout(expiry);pending=expiry=0;
-   tile?.classList.remove('shade-cue-pulse');copy?.remove();tile=copy=null;
+   copy?.remove();tile=copy=null;
   }
   function stop(){
    learned=true;try{sessionStorage.setItem(key,'1')}catch{}clear();

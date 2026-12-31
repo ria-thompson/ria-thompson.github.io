@@ -9,6 +9,10 @@ function canShareWordmark(rect,viewport,opacity){
     rect.top>=viewport.top&&rect.left>=viewport.left&&
     rect.bottom<=viewport.bottom&&rect.right<=viewport.right;
 }
+// Switch as soon as the full wordmark starts to clip; never restore a fragment.
+function shouldShowCompactWordmark(rect,viewportTop,scrollY){
+  return scrollY>0&&rect.top<viewportTop;
+}
 const wordmarkFonts= document.fonts
   ? Promise.all(wordmarkFaces.map(face=>document.fonts.load(face,'ria thompson'))).then(()=>{wordmarkReady=true},()=>{})
   : Promise.resolve();
@@ -57,8 +61,9 @@ const wordmarkFonts= document.fonts
     ink.style.visibility='visible';
   }
   function sync(){
-    frame=0;const bottom=hero.getBoundingClientRect().bottom;
-    const next=window.scrollY>0&&(visible?bottom<=5:bottom<=0);
+    frame=0;
+    const viewportTop=window.visualViewport?.offsetTop||0;
+    const next=shouldShowCompactWordmark(hero.getBoundingClientRect(),viewportTop,window.scrollY);
     if(visible!==next){
       visible=next;root.classList.toggle('compact-visible',visible);
       masthead.inert=!visible;masthead.setAttribute('aria-hidden',String(!visible));

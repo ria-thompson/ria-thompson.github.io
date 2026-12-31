@@ -30,3 +30,18 @@ test('page entrances stagger sections, with both Chroma columns revealed togethe
   assert.doesNotMatch(homeCss,/\.experience li:nth-child\([^)]*\) \{ animation-delay/);
   assert.match(chromaCss,/\.chroma-surface \.palette, \.chroma-surface \.work \{\s*animation: section-enter 200ms [^;]+ 120ms backwards/);
 });
+
+
+test('handoff never shows the large wordmark while its top is clipped',()=>{
+  const {shouldShowCompactWordmark:compact}=context;
+  assert.equal(compact(full,0,0),false);
+  assert.equal(compact({...full,top:0},0,48),false);
+  assert.equal(compact({...full,top:-.5},0,48.5),true);
+  assert.equal(compact({...full,top:-80,bottom:2},0,128),true);
+  // Collapsing a preview can clamp scroll position back into the hero.
+  // Keep the compact name until the full one is visible again.
+  assert.equal(compact({...full,top:-20,bottom:62},0,68),true);
+  assert.equal(compact({...full,top:10,bottom:92},0,38),false);
+  assert.equal(compact({...full,top:4},8,10),true);
+  assert.equal(compact({...full,top:-1},0,0),false);
+});

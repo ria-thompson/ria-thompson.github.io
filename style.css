@@ -416,10 +416,9 @@ html.replay-entrance .experience{animation-name:none!important}
   .projects.preview-ready .project-preview {
     display: grid;
     grid-template-rows: 0fr;
-    opacity: 0;
     visibility: hidden;
-    transition: grid-template-rows 150ms cubic-bezier(.22,.72,.23,1),
-                opacity 120ms ease, visibility 0s 150ms;
+    transition: grid-template-rows 280ms cubic-bezier(.3,.65,.28,1),
+                visibility 0s 280ms;
   }
   .projects.preview-ready .project-preview-clip {
     overflow: hidden;
@@ -427,10 +426,9 @@ html.replay-entrance .experience{animation-name:none!important}
   }
   .projects.preview-ready .is-preview-open .project-preview {
     grid-template-rows: 1fr;
-    opacity: 1;
     visibility: visible;
-    transition: grid-template-rows 150ms cubic-bezier(.22,.72,.23,1),
-                opacity 130ms ease, visibility 0s;
+    transition: grid-template-rows 280ms cubic-bezier(.3,.65,.28,1),
+                visibility 0s;
   }
   .project-preview-content {
     padding: 4px 0 0;
@@ -438,18 +436,24 @@ html.replay-entrance .experience{animation-name:none!important}
     font-size: var(--size-body);
     font-weight: 400;
     line-height: 1.4;
-    transform: translateY(2px);
-    transition: transform 150ms cubic-bezier(.22,.72,.23,1);
+    opacity: 0;
+    transform: translateY(-3px);
+    transition: opacity 130ms ease, transform 170ms ease;
   }
   .project-description { margin: 0; }
-  .projects.preview-ready .is-preview-open .project-preview-content { transform: none; }
-  .projects.preview-ready .cue-link { transition: color 80ms ease; }
+  .projects.preview-ready .is-preview-open .project-preview-content {
+    opacity: 1;
+    transform: none;
+    transition: opacity 180ms ease 65ms,
+                transform 230ms cubic-bezier(.3,.65,.28,1) 30ms;
+  }
+  .projects.preview-ready .cue-link { transition: color 160ms ease; }
   .projects.preview-ready :is(.is-preview-open,.is-preview-intent) .cue-link { color: var(--accent); }
   .projects.preview-ready .cue-link .link-cue {
     opacity: 0;
-    transform: translateX(-3px);
+    transform: translateX(-4px);
     color: inherit;
-    transition: opacity 130ms ease, transform 130ms ease;
+    transition: opacity 190ms ease, transform 240ms cubic-bezier(.24,.68,.3,1);
   }
   .projects.preview-ready :is(.is-preview-open,.is-preview-intent) .link-cue,
   .projects.preview-ready .cue-link:focus-visible .link-cue {
@@ -462,7 +466,9 @@ html.replay-entrance .experience{animation-name:none!important}
 }
 @media (prefers-reduced-motion:reduce) {
   .projects.preview-ready .project-preview,
+  .projects.preview-ready .is-preview-open .project-preview,
   .projects.preview-ready .project-preview-content,
+  .projects.preview-ready .is-preview-open .project-preview-content,
   .projects.preview-ready .cue-link,
-  .projects.preview-ready .link-cue { transition: none; transform: none; }
+  .projects.preview-ready .cue-link .link-cue { transition: none; transform: none; }
 }

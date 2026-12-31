@@ -14,11 +14,11 @@ function setup(){
   };
   return {controller,timers,tick,get state(){return state}};
 }
-test('project title responds immediately, preview waits only 55ms',()=>{
+test('project title responds immediately, preview waits only 45ms',()=>{
   const s=setup();
   s.controller.enter('chroma');
   assert.deepEqual(s.state,{intent:'chroma',open:null});
-  assert.equal([...s.timers.values()][0].delay,55);
+  assert.equal([...s.timers.values()][0].delay,45);
   s.tick();
   assert.deepEqual(s.state,{intent:'chroma',open:'chroma'});
 });

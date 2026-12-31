@@ -10,7 +10,7 @@ function createProjectPreviewController(render, {schedule=setTimeout,cancel=clea
     // Once the interaction is underway, switch immediately to the next row.
     if(immediate||open!==null)open=row;
     repaint();
-    if(open!==row)pending=schedule(()=>{pending=null;open=row;repaint()},55);
+    if(open!==row)pending=schedule(()=>{pending=null;open=row;repaint()},45);
   }
   function leave(){
     stop();intent=null;repaint();

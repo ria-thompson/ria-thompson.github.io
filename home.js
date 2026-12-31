@@ -9,18 +9,6 @@ function canShareWordmark(rect,viewport,opacity){
     rect.top>=viewport.top&&rect.left>=viewport.left&&
     rect.bottom<=viewport.bottom&&rect.right<=viewport.right;
 }
-// Switch as soon as the full wordmark starts to clip; never restore a fragment.
-function shouldShowCompactWordmark(rect,viewportTop,scrollY){
-  return scrollY>0&&rect.top<viewportTop;
-}
-// Express the large name in the compact name's coordinate system.
-function largeWordmarkPose(hero,base,heroSize,compactSize,viewportTop){
-  return {x:hero.left-base.left,y:Math.max(viewportTop,hero.top)-base.top,scale:heroSize/compactSize};
-}
-function interpolateWordmarkPose(from,to,progress){
-  const t=1-Math.pow(1-Math.max(0,Math.min(1,progress)),3);
-  return {x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t,scale:from.scale+(to.scale-from.scale)*t};
-}
 const wordmarkFonts= document.fonts
   ? Promise.all(wordmarkFaces.map(face=>document.fonts.load(face,'ria thompson'))).then(()=>{wordmarkReady=true},()=>{})
   : Promise.resolve();
@@ -28,23 +16,7 @@ const wordmarkFonts= document.fonts
   const root=document.documentElement,hero=document.getElementById('homeWordmark');
   const masthead=document.getElementById('compactMasthead'),logo=document.getElementById('compactWordmark');
   const ink=logo.querySelector('.compact-ink'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let frame=0,visible=false,goalCompact=false,motion=null,returnFocus=false;
-  const compactPose={x:0,y:0,scale:1};
-  let pose=compactPose;
-  function baseBounds(){
-    const r=masthead.getBoundingClientRect();
-    return {left:r.left+logo.offsetLeft,top:r.top+logo.offsetTop};
-  }
-  function setVisible(show){
-    if(visible===show)return;
-    visible=show;root.classList.toggle('compact-visible',show);
-    masthead.inert=!show;masthead.setAttribute('aria-hidden',String(!show));
-  }
-  function draw(p){
-    pose=p;
-    logo.style.transform=(p.x===0&&p.y===0&&p.scale===1)?'none':
-      'translate('+p.x+'px,'+p.y+'px) scale('+p.scale+')';
-  }
+  let frame=0,visible=false;
   function overlap(a,b){
     const left=Math.max(a.left,b.left),top=Math.max(a.top,b.top),right=Math.min(a.right,b.right),bottom=Math.min(a.bottom,b.bottom);
     return right>left&&bottom>top?{left,top,right,bottom}:null;
@@ -68,7 +40,7 @@ const wordmarkFonts= document.fonts
       });
     }
     if(!boxes.length){ink.style.visibility='hidden';return}
-    const n=v=>Math.round(v/pose.scale*100)/100;
+    const n=v=>Math.round(v*100)/100;
     const path=boxes.map(b=>'M '+n(b.left-r.left)+' '+n(b.top-r.top)+' H '+n(b.right-r.left)+' V '+n(b.bottom-r.top)+' H '+n(b.left-r.left)+' Z').join(' ');
     let clip='path("'+path+'")';
     if(!CSS.supports('clip-path',clip)&&!CSS.supports('-webkit-clip-path',clip)){
@@ -84,60 +56,33 @@ const wordmarkFonts= document.fonts
     if(ink.style.clipPath!==clip){ink.style.clipPath=clip;ink.style.webkitClipPath=clip}
     ink.style.visibility='visible';
   }
-  function sync(time=performance.now(),animate=true){
-    const viewportTop=window.visualViewport?.offsetTop||0;
-    const heroRect=hero.getBoundingClientRect();
-    const next=shouldShowCompactWordmark(heroRect,viewportTop,window.scrollY);
-    const large=largeWordmarkPose(heroRect,baseBounds(),
-      parseFloat(getComputedStyle(hero).fontSize),parseFloat(getComputedStyle(logo).fontSize),viewportTop);
-    if(next!==goalCompact){
-      // The overlay occupies exactly the hero's position before the hero is hidden.
-      // Reversing mid-flight starts from the current pose, never a new endpoint.
-      const from=visible?{...pose}:large;
-      goalCompact=next;
-      motion=animate&&!reduced.matches?{start:time,from}:null;
-      if(motion){
-        draw(from);
-        setVisible(true);
-      }
+  function sync(){
+    frame=0;const bottom=hero.getBoundingClientRect().bottom;
+    const next=window.scrollY>0&&(visible?bottom<=5:bottom<=0);
+    if(visible!==next){
+      visible=next;root.classList.toggle('compact-visible',visible);
+      masthead.inert=!visible;masthead.setAttribute('aria-hidden',String(!visible));
     }
-    if(!animate||reduced.matches)motion=null;
-    if(motion){
-      const progress=Math.min(1,(time-motion.start)/360);
-      draw(interpolateWordmarkPose(motion.from,goalCompact?compactPose:large,progress));
-      if(progress===1)motion=null;
-    }
-    root.classList.toggle('wordmark-morphing',Boolean(motion));
-    if(!motion){
-      if(goalCompact){draw(compactPose);setVisible(true);}
-      else{
-        // Restore the hero only after the animated overlay has reached its exact bounds.
-        setVisible(false);draw(compactPose);
-        if(returnFocus){returnFocus=false;hero.focus({preventScroll:true});}
-      }
-    }else schedule();
     contrast();
   }
-  function schedule(){
-    if(!frame)frame=requestAnimationFrame(time=>{frame=0;sync(time);});
-  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
   function fitShortPage(){
     root.style.setProperty('--home-tail-trim','0px');
     const first=document.querySelector('.intro'),naturalMax=Math.max(0,root.scrollHeight-root.clientHeight);
     const heroEnd=hero.getBoundingClientRect().bottom+window.scrollY;
     if(first&&naturalMax>heroEnd){
       const style=getComputedStyle(root),tail=parseFloat(style.getPropertyValue('--home-tail'));
-      const compactBottom=baseBounds().top+logo.offsetHeight;
+      const compactBottom=logo.getBoundingClientRect().bottom;
       const gap=first.getBoundingClientRect().top+window.scrollY-naturalMax-compactBottom;
       if(gap>=-8&&gap<24){
         const trim=Math.min(24-gap,Math.max(0,tail-16),Math.max(0,naturalMax-heroEnd));
         root.style.setProperty('--home-tail-trim',trim+'px');
       }
     }
-    sync(performance.now(),false);
+    sync();
   }
   logo.addEventListener('click',()=>{
-    returnFocus=true;
+    hero.focus({preventScroll:true});
     window.scrollTo({top:0,behavior:reduced.matches?'auto':'smooth'});
   });
   window.addEventListener('scroll',schedule,{passive:true});
@@ -156,12 +101,12 @@ const wordmarkFonts= document.fonts
     const viewport={top:v?.offsetTop||0,left:v?.offsetLeft||0,
       bottom:(v?.offsetTop||0)+(v?.height||innerHeight),
       right:(v?.offsetLeft||0)+(v?.width||innerWidth)};
-    root.classList.toggle('logo-no-source',!wordmarkReady||Boolean(motion)||
+    root.classList.toggle('logo-no-source',!wordmarkReady||
       !canShareWordmark(source.getBoundingClientRect(),viewport,opacity));
   });
   window.addEventListener('pagereveal',event=>{
     root.classList.remove('logo-no-source');
-    sync(performance.now(),false);
+    sync();
     // Don't capture the fallback typeface in a native shared-element snapshot.
     if(event.viewTransition&&!wordmarkReady){event.viewTransition.skipTransition();skippedWordmarkTransition=true}
     root.classList.toggle('logo-transition-entry',Boolean(event.viewTransition&&!skippedWordmarkTransition));

@@ -30,37 +30,3 @@ test('page entrances stagger sections, with both Chroma columns revealed togethe
   assert.doesNotMatch(homeCss,/\.experience li:nth-child\([^)]*\) \{ animation-delay/);
   assert.match(chromaCss,/\.chroma-surface \.palette, \.chroma-surface \.work \{\s*animation: section-enter 200ms [^;]+ 120ms backwards/);
 });
-
-
-test('handoff never shows the large wordmark while its top is clipped',()=>{
-  const {shouldShowCompactWordmark:compact}=context;
-  assert.equal(compact(full,0,0),false);
-  assert.equal(compact({...full,top:0},0,48),false);
-  assert.equal(compact({...full,top:-.5},0,48.5),true);
-  assert.equal(compact({...full,top:-80,bottom:2},0,128),true);
-  // Collapsing a preview can clamp scroll position back into the hero.
-  // Keep the compact name until the full one is visible again.
-  assert.equal(compact({...full,top:-20,bottom:62},0,68),true);
-  assert.equal(compact({...full,top:10,bottom:92},0,38),false);
-  assert.equal(compact({...full,top:4},8,10),true);
-  assert.equal(compact({...full,top:-1},0,0),false);
-});
-
-
-test('wordmark begins at full size in the compact coordinate space',()=>{
-  const pose=context.largeWordmarkPose({...full,top:-3},{left:40,top:25},100,25,0);
-  assert.equal(pose.x,0);
-  assert.equal(pose.y,-25);
-  assert.equal(pose.scale,4);
-});
-test('wordmark morph interpolates smoothly and reverses from its current pose',()=>{
-  const start={x:0,y:-25,scale:4},end={x:0,y:0,scale:1};
-  const lerp=context.interpolateWordmarkPose;
-  assert.equal(lerp(start,end,0).scale,4);
-  assert.equal(lerp(start,end,1).scale,1);
-  const mid=lerp(start,end,.5);
-  assert.ok(mid.scale>1&&mid.scale<4);
-  assert.equal(lerp(mid,start,0).scale,mid.scale);
-  assert.equal(lerp(mid,start,1).scale,4);
-  assert.equal(lerp(mid,start,1).y,-25);
-});

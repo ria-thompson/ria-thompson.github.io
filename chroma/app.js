@@ -86,9 +86,19 @@ document.addEventListener('touchstart',cancelShadeReveal,{passive:true});
 document.addEventListener('wheel',cancelShadeReveal,{passive:true});
 function syncSelection(){board.querySelectorAll('.block').forEach((b,i)=>{const on=palette[i]?.hex===selected;b.setAttribute('aria-pressed',String(on))});labels.querySelectorAll('.label-pick').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===selected)))}
 /* Render the color rings and their scroll affordances */
+function toggleRingSwatch(color,button){
+ if(Date.now()<=suppressClickUntil)return;
+ const wasPressed=button.getAttribute('aria-pressed')==='true';
+ button.classList.remove('locking');
+ toggle(color);
+ // Rejected adds, removals, initial state and drags do not pulse.
+ if(!wasPressed&&button.getAttribute('aria-pressed')==='true'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  button.classList.add('locking');
+ }
+}
 function renderRings(){
  $('ringList').innerHTML=rings.map(r=>'<div class="ring-row" aria-label="Ring '+Number(r.n)+' '+r.name+'"><div class="ring-label"><span>Ring '+Number(r.n)+'</span> — '+r.name+'</div><div class="ring-colors" style="--count:'+r.colors.length+'">'+r.colors.map(([name,hex])=>'<button class="swatch" data-color="'+hex+'" aria-label="'+name+', ring '+Number(r.n)+'" aria-pressed="false" title="'+name+'"><i style="background:'+hex+'"></i></button>').join('')+'</div><div class="ring-scroll-track" aria-hidden="true"><span></span></div></div>').join('');
- $('ringList').querySelectorAll('.swatch').forEach(b=>{const c=colors.find(x=>x.hex===b.dataset.color);b.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')startDrag(e,'source',c,b)});b.addEventListener('click',()=>{if(Date.now()>suppressClickUntil)toggle(c)})});
+ $('ringList').querySelectorAll('.swatch').forEach(b=>{const c=colors.find(x=>x.hex===b.dataset.color);b.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')startDrag(e,'source',c,b)});b.addEventListener('click',()=>toggleRingSwatch(c,b));const clearLock=e=>{if(e.animationName==='swatch-lock')b.classList.remove('locking')};b.addEventListener('animationend',clearLock);b.addEventListener('animationcancel',clearLock)});
  // Native horizontal browsing for touch and trackpads; a slim draggable track
  // also makes the overflow discoverable to mouse users.
  $('ringList').querySelectorAll('.ring-row').forEach(row=>{
@@ -112,7 +122,7 @@ function renderRings(){
   updateTrack();
  });
 }
-function syncRings(){$('ringList').querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',String(palette.some(p=>p.hex===b.dataset.color))))}
+function syncRings(){$('ringList').querySelectorAll('.swatch').forEach(b=>{const on=palette.some(p=>p.hex===b.dataset.color);b.setAttribute('aria-pressed',String(on));if(!on)b.classList.remove('locking')})}
 /* Render the composition canvas and legend */
 function renderBoard(){
  board.classList.toggle('empty',!palette.length);board.innerHTML='';
@@ -193,7 +203,7 @@ function activateDrag(){
  ghost.style.width=(bounds.width*liftScale)+'px';ghost.style.height=(bounds.height*liftScale)+'px';
  if(drag.touch){ghost.style.transformOrigin=(drag.anchorX*100)+'% '+(drag.anchorY*100)+'%';drag.ghostWidth=bounds.width*liftScale;drag.ghostHeight=bounds.height*liftScale}
  document.body.appendChild(ghost);drag.ghost=ghost;
- drag.el.classList.add('moving');openGaps();
+ drag.el.classList.remove('locking');drag.el.classList.add('moving');openGaps();
  if(drag.touch)haptic(12);
  refreshDrop();autoFrame=requestAnimationFrame(autoScroll);
 }

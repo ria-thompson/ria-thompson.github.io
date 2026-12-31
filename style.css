@@ -421,9 +421,7 @@ html.replay-entrance .experience{animation-name:none!important}
                 opacity 130ms ease, visibility 0s;
   }
   .project-preview-content {
-    padding: 4px 0 14px;
-    /* Reserve two lines so swapping rows does not move the hover target. */
-    min-height: calc(2.8em + 18px);
+    padding: 4px 0 0;
     color: #55534f;
     font-size: var(--size-body);
     font-weight: 400;

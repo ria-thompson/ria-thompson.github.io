@@ -295,7 +295,11 @@ renderRings();render();
   function accessibleInk(color){
    const rgb=color.match(/[\d.]+/g)?.slice(0,3).map(Number)||[255,255,255];
    const lin=rgb.map(v=>{const x=v/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});
-   return .2126*lin[0]+.7152*lin[1]+.0722*lin[2]>.179?'#111':'#fff';
+   const luminance=.2126*lin[0]+.7152*lin[1]+.0722*lin[2];
+   if(luminance<=1.05/4.5-.05)return '#fff';
+   const maxInk=(luminance+.05)/4.5-.05;
+   const channel=Math.min(102,Math.floor(255*(maxInk<=.0031308?12.92*maxInk:1.055*maxInk**(1/2.4)-.055)));
+   return 'rgb('+channel+', '+channel+', '+channel+')';
   }
   function eligible(){return !learned&&!selected&&palette.length>0&&visible(board,.7)&&document.visibilityState==='visible'}
   function show(){

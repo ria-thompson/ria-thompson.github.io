@@ -23,8 +23,9 @@ function setup({bottom=900,height=130,visibleHeight=height,reduced=false}={}){
  const tick=now=>{const frame=callbacks.entries().next().value;if(frame){callbacks.delete(frame[0]);frame[1](now)}};
  return {context,calls,callbacks,tick};
 }
-test('selection style covers rings, canvas and legend; hover media rule is separate',()=>{
- assert.match(css,/\.swatch:not\(\.moving\)\[aria-pressed=true\] i,\s*\.board:not\(\.dropping\) \.block\[aria-pressed=true\]::before,\s*\.label-pick\[aria-pressed=true\] i\s*\{\s*box-shadow:/);
+test('selection insets rings and canvas but leaves legend colors at full size',()=>{
+ assert.match(css,/\.swatch:not\(\.moving\)\[aria-pressed=true\] i,\s*\.board:not\(\.dropping\) \.block\[aria-pressed=true\]::before\s*\{\s*box-shadow:/);
+ assert.match(css,/\.label-pick\[aria-pressed=true\] i\s*\{\s*outline-color: #777/);
  assert.doesNotMatch(css,/,\s*@media/);
 });
 test('reveal starts next frame and completes at 120ms without a delayed timer',()=>{

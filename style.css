@@ -396,137 +396,63 @@ html.replay-entrance .intro,
 html.replay-entrance .experience{animation-name:none!important}
 
 
-/* Personal project previews use a fixed, top-aligned margin rail. */
+/* Inline project previews stay hidden until a mouse or keyboard activates a row. */
 .projects li { row-gap: 0; }
-.project-preview { grid-column: 1 / -1; }
-.project-preview-content {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(0,42%);
-  gap: 24px;
-  align-items: start;
-  padding: 8px 0 14px;
-}
-.project-description {
-  color: #55534f;
-  font-size: var(--size-body);
-  font-weight: 400;
-  line-height: 1.4;
-  max-width: 32ch;
-}
-.project-art {
-  height: 112px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-.project-art-books { background: #e8e3dd; }
-.project-books {
-  height: 62%;
-  width: 75%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 5px;
-  border-bottom: 2px solid #b8a99a;
-}
-.project-books i {
-  position: relative;
-  width: 20%;
-  height: 100%;
-  background: #e6b433;
-  box-shadow: 2px 2px 3px #0002;
-}
-.project-books i:nth-child(2) { height: 86%; background: #8c3e36; }
-.project-books i:nth-child(3) { height: 97%; background: #c4c8b6; }
-.project-books i:nth-child(4) { height: 91%; background: #353f50; }
-.project-books i::before {
-  content: "";
-  position: absolute;
-  inset: 14% 20% auto;
-  height: 2px;
-  background: #fff9;
-  box-shadow: 0 4px #fff8, 0 8px #fff7;
-}
-.project-art-chroma {
-  background: #fff;
-  display: grid;
-  grid-template-columns: 37% minmax(0,1fr);
-  gap: 9%;
-  padding: 12px;
-  align-items: stretch;
-}
-.project-mini-rings { display: grid; align-content: start; gap: 5px; }
-.project-mini-rings i { height: 12px; background: #141414; }
-.project-mini-rings i:nth-child(2) {
-  background: linear-gradient(90deg,#17202d 0 20%,#594034 20% 40%,#a9a69e 40% 60%,#d9d1c0 60% 80%,#e9e8e1 80%);
-}
-.project-mini-rings i:nth-child(3) {
-  background: linear-gradient(90deg,#858b68 0 25%,#4f7774 25% 50%,#917e96 50% 75%,#a4573d 75%);
-}
-.project-mini-rings i:nth-child(4) {
-  background: linear-gradient(90deg,#dc302f 0 20%,#e7a0bb 20% 40%,#c8e2ce 40% 60%,#375caf 60% 80%,#ed9331 80%);
-}
-.project-mini-palette { background: linear-gradient(90deg,#858b68 0 70%,#e7a0bb 70%); }
-.project-art-slow { background: #f7f7f7; }
-.project-mini-grid {
-  width: 78%;
-  height: 78%;
-  display: grid;
-  grid-template-columns: repeat(8,minmax(0,1fr));
-  gap: 2px;
-}
-.project-mini-grid i { background: #dfe2e3; }
-.project-mini-grid i:nth-child(7n+1) { background: #cbd7dd; }
-
-/* The rail is fixed outside the list's layout, so hover never moves a row
-   or changes the page's scroll height. The art stays above the description. */
-.project-preview-rail {
-  position: fixed;
-  z-index: 3;
-  display: grid;
-  pointer-events: none;
-}
-.project-preview-rail[hidden] { display: none; }
-.project-preview-rail .project-preview {
-  grid-area: 1 / 1;
-  opacity: 0;
-  visibility: hidden;
-  align-self: start;
-  transition: opacity 140ms ease, visibility 0s 140ms;
-}
-.project-preview-rail .project-preview.is-preview-visible {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 140ms ease;
-}
-.project-preview-rail .project-preview-content {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 10px;
-  padding: 0;
-}
-.project-preview-rail .project-description { font-size: 14px; max-width: none; }
-.project-preview-rail .project-art { width: 100%; }
-@media (max-height:380px) {
-  .project-preview-rail .project-art { height: 76px; }
-}
+.project-preview { display: none; grid-column: 1 / -1; }
 
 @media (min-width:840px) and (hover:hover) and (pointer:fine) {
+  .projects.preview-ready .project-preview {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition: grid-template-rows 150ms cubic-bezier(.22,.72,.23,1),
+                opacity 120ms ease, visibility 0s 150ms;
+  }
+  .projects.preview-ready .project-preview-clip {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .projects.preview-ready .is-preview-open .project-preview {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition: grid-template-rows 150ms cubic-bezier(.22,.72,.23,1),
+                opacity 130ms ease, visibility 0s;
+  }
+  .project-preview-content {
+    padding: 4px 0 14px;
+    /* Reserve two lines so swapping rows does not move the hover target. */
+    min-height: calc(2.8em + 18px);
+    color: #55534f;
+    font-size: var(--size-body);
+    font-weight: 400;
+    line-height: 1.4;
+    transform: translateY(2px);
+    transition: transform 150ms cubic-bezier(.22,.72,.23,1);
+  }
+  .project-description { max-width: 58ch; margin: 0; }
+  .projects.preview-ready .is-preview-open .project-preview-content { transform: none; }
   .projects.preview-ready .cue-link { transition: color 80ms ease; }
-  .projects.preview-ready .is-preview-intent .cue-link { color: var(--accent); }
+  .projects.preview-ready :is(.is-preview-open,.is-preview-intent) .cue-link { color: var(--accent); }
   .projects.preview-ready .cue-link .link-cue {
     opacity: 0;
-    transform: none;
+    transform: translateX(-3px);
     color: inherit;
-    transition: opacity 130ms ease;
+    transition: opacity 130ms ease, transform 130ms ease;
   }
-  .projects.preview-ready .is-preview-open.is-preview-intent .link-cue { opacity: .7; }
-  .projects.preview-ready .cue-link:focus-visible .link-cue { opacity: 1; }
+  .projects.preview-ready :is(.is-preview-open,.is-preview-intent) .link-cue,
+  .projects.preview-ready .cue-link:focus-visible .link-cue {
+    opacity: 1;
+    transform: none;
+  }
 }
-/* No hover dependency or extra tap on smaller/touch displays. */
 @media (max-width:839px), (hover:none), (pointer:coarse) {
-  .project-preview-content { display: block; padding: 4px 0 6px; }
-  .project-description { font-size: 14px; max-width: 46ch; }
-  .project-art { display: none; }
+  .projects .project-preview, .projects .cue-link > .link-cue { display: none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .projects.preview-ready .project-preview,
+  .projects.preview-ready .project-preview-content,
+  .projects.preview-ready .cue-link,
+  .projects.preview-ready .link-cue { transition: none; transform: none; }
 }

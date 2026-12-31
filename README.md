@@ -15,7 +15,7 @@ Open `http://localhost:8000/` for the portfolio or `http://localhost:8000/chroma
 ## Structure
 
 - `index.html`, `style.css`, `home.js`: portfolio layout, wordmark, navigation and link interactions.
-- `project-previews.js`: intentional hover and keyboard focus for fixed-rail personal project previews.
+- `project-previews.js`: intentional full-row hover and keyboard focus for desktop inline project previews (hidden on touch).
 - `chroma/index.html`, `chroma/style.css`: Chroma interface and responsive styles.
 - `chroma/palette.js`: pure color and proportion calculations.
 - `chroma/app.js`: renders rings and palette; handles shade editing, drag-and-drop and resizing.

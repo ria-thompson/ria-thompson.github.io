@@ -24,11 +24,19 @@ function setup({bottom=900,height=130,visibleHeight=height,reduced=false}={}){
  return {context,calls,callbacks,tick};
 }
 test('selection insets rings and canvas but leaves legend colors at full size',()=>{
- assert.match(css,/\.swatch:not\(\.moving\)\[aria-pressed=true\] i,\s*\.board:not\(\.dropping\) \.block\[aria-pressed=true\]::before\s*\{\s*box-shadow:/);
+ assert.match(css,/\.swatch:not\(\.moving\)\[aria-pressed=true\] i\s*\{\s*box-shadow: inset 0 0 0 var\(--color-inset\)/);
+ assert.match(css,/\.board:not\(\.dropping\) \.block\[aria-pressed=true\]::before\s*\{\s*background-size: 100% var\(--palette-inset\), 100% var\(--palette-inset\),\s*var\(--palette-inset\) 100%, var\(--palette-inset\) 100%/);
  assert.match(css,/\.label-pick i\s*\{\s*border: 0;\s*box-shadow: none;\s*outline: none;/);
  assert.doesNotMatch(css,/\.label-pick\[aria-pressed=(?:true|false)\]/);
  assert.match(css,/\.label-pick:focus-visible/);
  assert.doesNotMatch(css,/,\s*@media/);
+});
+test('palette blocks inset proportionally to both axes without changing ring tiles',()=>{
+ assert.match(css,/--palette-inset: 6\.25%/);
+ assert.match(css,/--color-inset: 3px/);
+ assert.match(css,/\.board:not\(\.dropping\) \.block::before\s*\{[\s\S]*?background-position: top, bottom, left, right;[\s\S]*?background-size: 100% 0%, 100% 0%, 0% 100%, 0% 100%;\s*transition: background-size var\(--color-motion\)/);
+ assert.match(css,/\.board:not\(\.dropping\) \.block\[aria-pressed=false\]:hover::before\s*\{\s*background-size: 100% var\(--palette-inset\)/);
+ assert.match(css,/\.board\.dropping \.block::before,\.board\.dropping \.block::after\s*\{\s*display: none/);
 });
 test('ring swatches expand on press and settle on release, not after click',()=>{
  const hover=css.lastIndexOf('.swatch:not(.moving)[aria-pressed=false]:hover i');

@@ -1851,10 +1851,11 @@ rings show it. Native scrolling remains available before long-press lift. */
   }
 }
 
-/* One tactile inset across ring swatches and the composition.
+/* Ring swatches keep their fixed inset; palette blocks shrink proportionally.
 The outer hit target never changes; only the painted color does. */
 :root {
   --color-inset: 3px;
+  --palette-inset: 6.25%;
   --color-motion: 90ms cubic-bezier(.22,.75,.25,1);
 }
 
@@ -1873,8 +1874,13 @@ The outer hit target never changes; only the painted color does. */
   position: absolute;
   inset: 0;
   pointer-events: none;
-  box-shadow: none;
-  transition: box-shadow var(--color-motion);
+  /* Four white edge strips scale independently with the block's width and height. */
+  background-image: linear-gradient(#fff,#fff), linear-gradient(#fff,#fff),
+                    linear-gradient(#fff,#fff), linear-gradient(#fff,#fff);
+  background-position: top, bottom, left, right;
+  background-repeat: no-repeat;
+  background-size: 100% 0%, 100% 0%, 0% 100%, 0% 100%;
+  transition: background-size var(--color-motion);
 }
 
 .board:not(.dropping) .block[aria-pressed=true]::after {
@@ -1887,20 +1893,25 @@ The outer hit target never changes; only the painted color does. */
   outline: none;
 }
 
-.swatch:not(.moving)[aria-pressed=false]:active i, .board:not(.dropping) .block[aria-pressed=false]:active::before {
+/* Selection keeps a flat, borderless color chip at each scale. */
+.swatch:not(.moving)[aria-pressed=false]:active i,
+.swatch:not(.moving)[aria-pressed=true] i {
   box-shadow: inset 0 0 0 var(--color-inset) #fff;
 }
 
-/* Selection keeps a flat, even white inset without tonal shading. */
-.swatch:not(.moving)[aria-pressed=true] i,
+.board:not(.dropping) .block[aria-pressed=false]:active::before,
 .board:not(.dropping) .block[aria-pressed=true]::before {
-  box-shadow: inset 0 0 0 var(--color-inset) #fff;
+  background-size: 100% var(--palette-inset), 100% var(--palette-inset),
+                   var(--palette-inset) 100%, var(--palette-inset) 100%;
 }
 
 @media(hover:hover) and (pointer:fine) {
-  .swatch:not(.moving)[aria-pressed=false]:hover i,
-  .board:not(.dropping) .block[aria-pressed=false]:hover::before {
+  .swatch:not(.moving)[aria-pressed=false]:hover i {
     box-shadow: inset 0 0 0 var(--color-inset) #fff;
+  }
+  .board:not(.dropping) .block[aria-pressed=false]:hover::before {
+    background-size: 100% var(--palette-inset), 100% var(--palette-inset),
+                     var(--palette-inset) 100%, var(--palette-inset) 100%;
   }
 }
 

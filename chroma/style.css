@@ -1851,12 +1851,22 @@ rings show it. Native scrolling remains available before long-press lift. */
   }
 }
 
-/* Ring swatches keep their fixed inset; palette blocks shrink proportionally.
-The outer hit target never changes; only the painted color does. */
+/* Ring swatches keep their fixed inset; palette blocks share one inset
+   based on the overall palette height, regardless of each block's width.
+   The outer hit target never changes; only the painted color does. */
 :root {
   --color-inset: 3px;
-  --palette-inset: 6.25%;
+  --palette-inset: 5px;
   --color-motion: 90ms cubic-bezier(.22,.75,.25,1);
+}
+
+/* Use the board's actual responsive height as a common measurement.
+   The fallback is 5px for engines without container-relative units. */
+@supports (container-type: size) and (width: 1cqh) {
+  .board {
+    container-type: size;
+    --palette-inset: 2.5cqh;
+  }
 }
 
 .swatch:not(.moving) i {
@@ -1874,13 +1884,8 @@ The outer hit target never changes; only the painted color does. */
   position: absolute;
   inset: 0;
   pointer-events: none;
-  /* Four white edge strips scale independently with the block's width and height. */
-  background-image: linear-gradient(#fff,#fff), linear-gradient(#fff,#fff),
-                    linear-gradient(#fff,#fff), linear-gradient(#fff,#fff);
-  background-position: top, bottom, left, right;
-  background-repeat: no-repeat;
-  background-size: 100% 0%, 100% 0%, 0% 100%, 0% 100%;
-  transition: background-size var(--color-motion);
+  box-shadow: none;
+  transition: box-shadow var(--color-motion);
 }
 
 .board:not(.dropping) .block[aria-pressed=true]::after {
@@ -1901,8 +1906,7 @@ The outer hit target never changes; only the painted color does. */
 
 .board:not(.dropping) .block[aria-pressed=false]:active::before,
 .board:not(.dropping) .block[aria-pressed=true]::before {
-  background-size: 100% var(--palette-inset), 100% var(--palette-inset),
-                   var(--palette-inset) 100%, var(--palette-inset) 100%;
+  box-shadow: inset 0 0 0 var(--palette-inset) #fff;
 }
 
 @media(hover:hover) and (pointer:fine) {
@@ -1910,8 +1914,7 @@ The outer hit target never changes; only the painted color does. */
     box-shadow: inset 0 0 0 var(--color-inset) #fff;
   }
   .board:not(.dropping) .block[aria-pressed=false]:hover::before {
-    background-size: 100% var(--palette-inset), 100% var(--palette-inset),
-                     var(--palette-inset) 100%, var(--palette-inset) 100%;
+    box-shadow: inset 0 0 0 var(--palette-inset) #fff;
   }
 }
 

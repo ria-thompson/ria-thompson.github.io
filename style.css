@@ -205,43 +205,20 @@ a:focus-visible {
   }
 }
 
-/* Page entrance animation */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* Reveal whole sections in reading order, not individual lines or rows. */
+@keyframes section-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Shared animation */
-  .wordmark,
-  .intro p,
-  .experience h2,
-  .experience li {
-    animation: fadeIn 680ms cubic-bezier(.22, .61, .36, 1) both;
+  #homeWordmark { animation: page-in 200ms ease-out backwards; }
+  .intro, .experience {
+    animation: section-enter 200ms cubic-bezier(.22,.72,.23,1) backwards;
   }
-
-  /* Wordmark */
-  .wordmark { animation-delay: 0ms; }
-
-  /* Introduction */
-  .intro p:nth-child(1) { animation-delay: 125ms; }
-  .intro p:nth-child(2) { animation-delay: 220ms; }
-  .intro p:nth-child(3) { animation-delay: 315ms; }
-
-  /* Work experiences */
-  .experience h2 { animation-delay: 410ms; }
-
-  .experience li:nth-child(1) { animation-delay: 475ms; }
-  .experience li:nth-child(2) { animation-delay: 530ms; }
-  .experience li:nth-child(3) { animation-delay: 585ms; }
-  .experience li:nth-child(4) { animation-delay: 640ms; }
-  .experience li:nth-child(5) { animation-delay: 695ms; }
-
-  /* Personal projects */
-  .projects h2 { animation-delay: 760ms; }
-
-  .projects li:nth-child(1) { animation-delay: 825ms; }
-  .projects li:nth-child(2) { animation-delay: 880ms; }
+  .intro { animation-delay: 60ms; }
+  .experience { animation-delay: 120ms; }
+  .projects { animation-delay: 180ms; }
 }
 
 /* Respect reduced-motion preferences */
@@ -258,9 +235,8 @@ a:focus-visible {
 @view-transition { navigation: auto; }
 @keyframes page-out { to { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
-::view-transition-old(root) { animation: 160ms ease-out both page-out; }
-::view-transition-new(root) { animation: 250ms ease-out both page-in; }
-@media (prefers-reduced-motion: no-preference) { .projects li:nth-child(3) { animation-delay: 935ms; } }
+::view-transition-old(root) { animation: 120ms ease-out both page-out; }
+::view-transition-new(root) { animation: 160ms ease-out both page-in; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0s; } }
 
 
@@ -295,6 +271,8 @@ html.logo-transition-entry #homeWordmark{animation:none}
 html.compact-visible .compact-masthead{opacity:1;visibility:visible;transition:opacity 280ms cubic-bezier(.22,.61,.36,1)}
 html.compact-visible .compact-wordmark{pointer-events:auto;view-transition-name:ria-logo}
 html.compact-visible #homeWordmark{view-transition-name:none;visibility:hidden}
+/* A clipped or still-fading source must not travel in from offscreen. */
+html.logo-no-source #homeWordmark,html.logo-no-source #compactWordmark{view-transition-name:none}
 .compact-ink{
   position:absolute;inset:0;pointer-events:none;visibility:hidden;
   color:var(--accent);white-space:nowrap;font:inherit;letter-spacing:inherit;word-spacing:inherit;
@@ -305,8 +283,8 @@ html.compact-visible #homeWordmark{view-transition-name:none;visibility:hidden}
   :root{--home-header-height:66px;--home-logo-size:clamp(22px,6.8vw,28px);--home-logo-large:clamp(26px,8.5vw,48px);--home-logo-top:36px}
 }
 @media(max-width:350px){:root{--page-margin:18px}}
-::view-transition-group(ria-logo) { animation-duration: 300ms; animation-timing-function: cubic-bezier(.22,.72,.23,1); }
-::view-transition-old(ria-logo), ::view-transition-new(ria-logo) { animation-duration: 300ms; mix-blend-mode: normal; }
+::view-transition-group(ria-logo) { animation-duration: 360ms; animation-timing-function: cubic-bezier(.22,.72,.23,1); }
+::view-transition-old(ria-logo), ::view-transition-new(ria-logo) { animation-duration: 360ms; mix-blend-mode: normal; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(ria-logo), ::view-transition-old(ria-logo), ::view-transition-new(ria-logo) { animation-duration: 0s; }
 }
@@ -414,7 +392,6 @@ body{padding-bottom:calc(var(--home-tail) - var(--home-tail-trim))}
 @media(max-width:600px){:root{--home-tail:32px}}
 /* Re-run the same landing stagger when a cached home page is restored. */
 html.replay-entrance #homeWordmark,
-html.replay-entrance .intro p,
-html.replay-entrance .experience h2,
-html.replay-entrance .experience li{animation-name:none!important}
+html.replay-entrance .intro,
+html.replay-entrance .experience{animation-name:none!important}
 

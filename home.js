@@ -2,6 +2,13 @@
 const wordmarkFaces=['400 32px "Archivo"','900 32px "Archivo"'];
 let wordmarkReady=!document.fonts||wordmarkFaces.every(face=>document.fonts.check(face,'ria thompson'));
 let skippedWordmarkTransition=false;
+
+// Only share a wordmark whose entire bounds and settled ink are visible.
+function canShareWordmark(rect,viewport,opacity){
+  return opacity>=.99&&rect.width>0&&rect.height>0&&
+    rect.top>=viewport.top&&rect.left>=viewport.left&&
+    rect.bottom<=viewport.bottom&&rect.right<=viewport.right;
+}
 const wordmarkFonts= document.fonts
   ? Promise.all(wordmarkFaces.map(face=>document.fonts.load(face,'ria thompson'))).then(()=>{wordmarkReady=true},()=>{})
   : Promise.resolve();
@@ -82,8 +89,23 @@ const wordmarkFonts= document.fonts
   window.addEventListener('resize',fitShortPage);
   window.visualViewport?.addEventListener('scroll',schedule,{passive:true});
   window.visualViewport?.addEventListener('resize',schedule,{passive:true});
-  window.addEventListener('pageshow',fitShortPage);
+  window.addEventListener('pageshow',()=>{
+    root.classList.remove('logo-no-source');
+    fitShortPage();
+  });
+  window.addEventListener('pageswap',event=>{
+    if(!event.viewTransition)return;
+    sync();
+    const source=visible?logo:hero,opacity=Number(getComputedStyle(visible?masthead:hero).opacity);
+    const v=window.visualViewport;
+    const viewport={top:v?.offsetTop||0,left:v?.offsetLeft||0,
+      bottom:(v?.offsetTop||0)+(v?.height||innerHeight),
+      right:(v?.offsetLeft||0)+(v?.width||innerWidth)};
+    root.classList.toggle('logo-no-source',!wordmarkReady||
+      !canShareWordmark(source.getBoundingClientRect(),viewport,opacity));
+  });
   window.addEventListener('pagereveal',event=>{
+    root.classList.remove('logo-no-source');
     sync();
     // Don't capture the fallback typeface in a native shared-element snapshot.
     if(event.viewTransition&&!wordmarkReady){event.viewTransition.skipTransition();skippedWordmarkTransition=true}
@@ -127,11 +149,16 @@ const wordmarkFonts= document.fonts
     const full=parseFloat(style.fontSize);
     const top=(parseFloat(root.getPropertyValue('--home-header-height'))-initial)/2;
     const dy=top-logo.getBoundingClientRect().top;
-    if(full>initial&&!document.documentElement.classList.contains('compact-visible'))logo.animate([{transformOrigin:'left top',transform:'translateY('+dy+'px) scale('+(initial/full)+')'},{transformOrigin:'left top',transform:'none'}],{duration:340,easing:'cubic-bezier(.22,.72,.23,1)'});
+    if(full>initial&&!document.documentElement.classList.contains('compact-visible'))logo.animate([{transformOrigin:'left top',transform:'translateY('+dy+'px) scale('+(initial/full)+')'},{transformOrigin:'left top',transform:'none'}],{duration:360,easing:'cubic-bezier(.22,.72,.23,1)'});
   }
-  if('onpagereveal' in window)window.addEventListener('pagereveal',e=>{if(!e.viewTransition||skippedWordmarkTransition)wordmarkFonts.then(expand)},{once:true});
-  else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>wordmarkFonts.then(expand),{once:true});
-  else wordmarkFonts.then(expand);
+  // Avoid a late shrink-and-grow if the font arrives after the page is visible.
+  function enter(){
+    const start=performance.now();
+    wordmarkFonts.then(()=>{if(performance.now()-start<160)expand()});
+  }
+  if('onpagereveal' in window)window.addEventListener('pagereveal',e=>{if(!e.viewTransition||skippedWordmarkTransition)enter()},{once:true});
+  else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enter,{once:true});
+  else enter();
 })();
 
 (() => {

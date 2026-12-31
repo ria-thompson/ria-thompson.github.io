@@ -120,6 +120,7 @@ info.addEventListener('click',()=>{
  window.addEventListener('pageshow',()=>{masthead.classList.remove('is-logo-handoff');sync()});
  window.addEventListener('pageswap',()=>{masthead.classList.add('is-logo-handoff');document.querySelectorAll('.site-masthead .logo-ink,.site-masthead .info-ink').forEach(el=>el.style.visibility='hidden')});
  window.addEventListener('pagereveal',e=>{
+  document.documentElement.classList.toggle('logo-transition-entry',Boolean(e.viewTransition));
   if(!e.viewTransition)return;
   masthead.classList.add('is-logo-handoff');
   e.viewTransition.finished.then(()=>{masthead.classList.remove('is-logo-handoff');sync()},()=>{masthead.classList.remove('is-logo-handoff');sync()});

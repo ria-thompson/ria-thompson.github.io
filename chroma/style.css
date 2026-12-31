@@ -921,11 +921,11 @@ body {
 }
 
 ::view-transition-old(root) {
-  animation: 160ms ease-out both chroma-fade-out;
+  animation: 120ms ease-out both chroma-fade-out;
 }
 
 ::view-transition-new(root) {
-  animation: 250ms ease-out both chroma-fade-in;
+  animation: 160ms ease-out both chroma-fade-in;
 }
 
 @media(prefers-reduced-motion:reduce) {
@@ -938,17 +938,39 @@ body {
 }
 
 ::view-transition-group(ria-logo) {
-  animation-duration: 300ms;
+  animation-duration: 200ms;
   animation-timing-function: cubic-bezier(.22,.72,.23,1);
 }
 
 ::view-transition-old(ria-logo), ::view-transition-new(ria-logo) {
-  animation-duration: 300ms;
+  animation-duration: 200ms;
   mix-blend-mode: normal;
 }
 
+/* When no visible home wordmark was captured, fade in at the destination. */
+::view-transition-new(ria-logo):only-child {
+  animation: 180ms ease-out both chroma-fade-in;
+}
+
+@keyframes section-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #backPortfolio { animation: chroma-fade-in 180ms ease-out backwards; }
+  html.logo-transition-entry #backPortfolio { animation: none; }
+  .masthead-slash, #chromaTitle, #aboutBtn {
+    animation: chroma-fade-in 180ms ease-out 60ms backwards;
+  }
+  .chroma-intro { animation: section-enter 200ms cubic-bezier(.22,.72,.23,1) 60ms backwards; }
+  .chroma-surface .palette, .chroma-surface .work {
+    animation: section-enter 200ms cubic-bezier(.22,.72,.23,1) 120ms backwards;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(ria-logo), ::view-transition-old(ria-logo), ::view-transition-new(ria-logo) {
+  ::view-transition-group(ria-logo), ::view-transition-old(ria-logo), ::view-transition-new(ria-logo), ::view-transition-new(ria-logo):only-child {
     animation-duration: 0s;
   }
 }

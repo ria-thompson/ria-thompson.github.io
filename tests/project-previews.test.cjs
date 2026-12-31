@@ -61,3 +61,22 @@ test('re-entering the expanded row keeps the same preview open',()=>{
   assert.deepEqual(s.state,{intent:'books',open:'books'});
   assert.equal(s.timers.size,0);
 });
+
+test('each personal project is a single native link enclosing title, date and preview',()=>{
+  const {readFileSync}=require('node:fs');
+  const html=readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+  const section=html.match(/<section class="experience projects"[\s\S]*?<\/section>/)[0];
+  const rows=[...section.matchAll(/<li>([\s\S]*?)<\/li>/g)];
+  assert.equal(rows.length,3);
+  const destinations=['https://girlzread.com/','chroma/','https://52slow.xyz/'];
+  rows.forEach(([,row],i)=>{
+    assert.match(row,/^\s*<a class="cue-link project-link"[^>]*>[\s\S]*<\/a>\s*$/);
+    assert.equal([...row.matchAll(/<a\s/g)].length,1);
+    assert.ok(row.includes('href="'+destinations[i]+'"'));
+    assert.ok(row.includes('class="project-title"'));
+    assert.ok(row.includes('class="date"'));
+    assert.ok(row.includes('class="project-preview"'));
+    assert.ok(row.includes('aria-describedby="project-description-'+i+'"'));
+    assert.ok(row.includes('id="project-description-'+i+'"'));
+  });
+});

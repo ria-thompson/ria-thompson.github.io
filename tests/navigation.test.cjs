@@ -45,3 +45,22 @@ test('handoff never shows the large wordmark while its top is clipped',()=>{
   assert.equal(compact({...full,top:4},8,10),true);
   assert.equal(compact({...full,top:-1},0,0),false);
 });
+
+
+test('wordmark begins at full size in the compact coordinate space',()=>{
+  const pose=context.largeWordmarkPose({...full,top:-3},{left:40,top:25},100,25,0);
+  assert.equal(pose.x,0);
+  assert.equal(pose.y,-25);
+  assert.equal(pose.scale,4);
+});
+test('wordmark morph interpolates smoothly and reverses from its current pose',()=>{
+  const start={x:0,y:-25,scale:4},end={x:0,y:0,scale:1};
+  const lerp=context.interpolateWordmarkPose;
+  assert.equal(lerp(start,end,0).scale,4);
+  assert.equal(lerp(start,end,1).scale,1);
+  const mid=lerp(start,end,.5);
+  assert.ok(mid.scale>1&&mid.scale<4);
+  assert.equal(lerp(mid,start,0).scale,mid.scale);
+  assert.equal(lerp(mid,start,1).scale,4);
+  assert.equal(lerp(mid,start,1).y,-25);
+});

@@ -264,11 +264,12 @@ html.logo-transition-entry #homeWordmark{animation:none}
   position:relative;display:block;padding:0;border:0;background:none;
   color:var(--text);font-size:var(--home-logo-size);font-stretch:125%;
   animation:none!important;view-transition-name:none;pointer-events:none;
-  -webkit-font-smoothing:antialiased;
+  -webkit-font-smoothing:antialiased;transform-origin:left top;
 }
+html.wordmark-morphing .compact-wordmark{will-change:transform}
 .compact-wordmark:focus-visible{outline:1px solid var(--muted);outline-offset:4px}
 @media(hover:hover) and (pointer:fine){.compact-wordmark{cursor:url("cursor.svg") 22 22,auto}}
-html.compact-visible .compact-masthead{opacity:1;visibility:visible;transition:opacity 280ms cubic-bezier(.22,.61,.36,1)}
+html.compact-visible .compact-masthead{opacity:1;visibility:visible}
 html.compact-visible .compact-wordmark{pointer-events:auto;view-transition-name:ria-logo}
 html.compact-visible #homeWordmark{view-transition-name:none;visibility:hidden}
 /* A clipped or still-fading source must not travel in from offscreen. */

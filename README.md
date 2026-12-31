@@ -15,6 +15,7 @@ Open `http://localhost:8000/` for the portfolio or `http://localhost:8000/chroma
 ## Structure
 
 - `index.html`, `style.css`, `home.js`: portfolio layout, wordmark, navigation and link interactions.
+- `project-previews.js`: intentional hover and keyboard focus for fixed-rail personal project previews.
 - `chroma/index.html`, `chroma/style.css`: Chroma interface and responsive styles.
 - `chroma/palette.js`: pure color and proportion calculations.
 - `chroma/app.js`: renders rings and palette; handles shade editing, drag-and-drop and resizing.
@@ -24,10 +25,11 @@ Open `http://localhost:8000/` for the portfolio or `http://localhost:8000/chroma
 ## Check changes
 
 ```sh
-node --test tests/palette.test.cjs
+node --test tests/*.test.cjs
 node --check chroma/app.js
 node --check chroma/nav.js
 node --check home.js
+node --check project-previews.js
 ```
 
 Before releasing, check narrow and wide viewports, keyboard and pointer interaction, mobile long-press, and header contrast over dark colors. Haptic feedback depends on the browser and device.

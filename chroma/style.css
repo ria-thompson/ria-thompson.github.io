@@ -1354,8 +1354,9 @@ html {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transform: translateY(-5px);
-  transition: grid-template-rows .36s cubic-bezier(.22,.68,.2,1),opacity .25s,transform .36s cubic-bezier(.22,.68,.2,1);
+  transform: translateY(-3px);
+  /* The layout expands immediately so scrolling can begin on the same tap. */
+  transition: opacity 110ms ease,transform 120ms cubic-bezier(.22,.68,.2,1);
 }
 
 .shade-controls.is-open {
@@ -1815,7 +1816,7 @@ The outer hit target never changes; only the painted color does. */
 :root {
   --color-inset: 3px;
   --color-edge: 4px;
-  --color-motion: 150ms cubic-bezier(.22,.75,.25,1);
+  --color-motion: 90ms cubic-bezier(.22,.75,.25,1);
 }
 
 .swatch:not(.moving) i {
@@ -1851,8 +1852,19 @@ The outer hit target never changes; only the painted color does. */
   box-shadow: inset 0 0 0 var(--color-inset) #fff;
 }
 
-.swatch:not(.moving)[aria-pressed=true] i, .board:not(.dropping) .block[aria-pressed=true]::before,  @media(hover:hover) and (pointer:fine) {
-  .swatch:not(.moving)[aria-pressed=false]:hover i,  .board:not(.dropping) .block[aria-pressed=false]:hover::before,  .label-pick[aria-pressed=false]:hover i {
+/* A selected color keeps the same inset on all four edges and in the legend.
+   A soft inner shadow distinguishes selection from the temporary hover cue. */
+.swatch:not(.moving)[aria-pressed=true] i,
+.board:not(.dropping) .block[aria-pressed=true]::before,
+.label-pick[aria-pressed=true] i {
+  box-shadow: inset 0 0 0 var(--color-inset) #fff,
+              inset 0 0 var(--color-edge) var(--color-inset) #0004;
+}
+
+@media(hover:hover) and (pointer:fine) {
+  .swatch:not(.moving)[aria-pressed=false]:hover i,
+  .board:not(.dropping) .block[aria-pressed=false]:hover::before,
+  .label-pick[aria-pressed=false]:hover i {
     box-shadow: inset 0 0 0 var(--color-inset) #fff;
   }
 }

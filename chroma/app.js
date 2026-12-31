@@ -33,26 +33,50 @@ function move(from, to) {
 }
 
 function toggle(c){if(palette.some(p=>p.hex===c.hex))remove(c.hex);else add(c)}
-let shadeRevealTimer=0;
+let shadeRevealFrame=0;
+const SHADE_SCROLL_MS=120;
 /* Palette selection and inline shade controls */
 function choose(hex){
- const wasOpen=!!selected;
  selected=selected===hex?null:hex;
- clearTimeout(shadeRevealTimer);
+ cancelAnimationFrame(shadeRevealFrame);
+ shadeRevealFrame=0;
  if(selected)document.dispatchEvent(new Event('chroma:shadelearned'));
  syncSelection();renderControls();
- if(selected){
-  const target=selected,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Wait for the inline expansion to finish, then move just enough to reveal it.
-  shadeRevealTimer=setTimeout(()=>{
-   if(selected!==target||drag||resize)return;
-   const rect=controls.getBoundingClientRect();
-   const viewportBottom=window.visualViewport?window.visualViewport.offsetTop+window.visualViewport.height:innerHeight;
-   const distance=rect.bottom+16-viewportBottom;
-   if(distance>1)window.scrollBy({top:distance,behavior:reduced?'instant':'smooth'});
-  },wasOpen||reduced?0:400);
- }
+ if(selected)revealShadeControls(selected);
 }
+
+function revealShadeControls(target){
+ // The grid opens immediately; only its opacity and position animate.
+ const rect=controls.getBoundingClientRect();
+ const viewport=window.visualViewport;
+ const viewportBottom=viewport?viewport.offsetTop+viewport.height:innerHeight;
+ // offsetHeight includes the full panel, even as its 3px translation settles.
+ const bottom=rect.top+controls.offsetHeight+3;
+ const distance=bottom+16-viewportBottom;
+ if(distance<=1)return;
+ const start=window.scrollY;
+ const destination=Math.min(start+distance,Math.max(0,document.documentElement.scrollHeight-innerHeight));
+ if(destination<=start)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+  window.scrollTo({top:destination,behavior:'instant'});
+  return;
+ }
+ const began=performance.now();
+ function advance(now){
+  if(selected!==target||drag||resize){shadeRevealFrame=0;return}
+  const progress=Math.min(1,Math.max(0,(now-began)/SHADE_SCROLL_MS));
+  const ease=1-(1-progress)**3;
+  window.scrollTo({top:start+(destination-start)*ease,behavior:'instant'});
+  shadeRevealFrame=progress<1?requestAnimationFrame(advance):0;
+ }
+ shadeRevealFrame=requestAnimationFrame(advance);
+}
+function cancelShadeReveal(){
+ if(shadeRevealFrame)cancelAnimationFrame(shadeRevealFrame);
+ shadeRevealFrame=0;
+}
+document.addEventListener('touchstart',cancelShadeReveal,{passive:true});
+document.addEventListener('wheel',cancelShadeReveal,{passive:true});
 function syncSelection(){board.querySelectorAll('.block').forEach((b,i)=>{const on=palette[i]?.hex===selected;b.setAttribute('aria-pressed',String(on))});labels.querySelectorAll('.label-pick').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===selected)))}
 /* Render the color rings and their scroll affordances */
 function renderRings(){

@@ -1,0 +1,54 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const source = fs.readFileSync(path.join(__dirname,'../chroma/app.js'),'utf8');
+const css = fs.readFileSync(path.join(__dirname,'../chroma/style.css'),'utf8');
+const section = source.slice(source.indexOf('let shadeRevealFrame=0;'),source.indexOf('function syncSelection()'));
+
+function setup({bottom=900,height=130,reduced=false}={}){
+ const calls=[],callbacks=new Map();let next=0;
+ const window={scrollY:100,visualViewport:{offsetTop:0,height:750},scrollTo(opts){calls.push(opts);this.scrollY=opts.top}};
+ const context=vm.createContext({
+  window,innerHeight:750,document:{documentElement:{scrollHeight:1500},addEventListener(){},dispatchEvent(){}},
+  controls:{getBoundingClientRect:()=>({top:bottom-height}),offsetHeight:height},
+  selected:'olive',drag:null,resize:null,
+  performance:{now:()=>0},matchMedia:()=>({matches:reduced}),
+  requestAnimationFrame(fn){callbacks.set(++next,fn);return next},
+  cancelAnimationFrame(id){callbacks.delete(id)},Event:class {},
+  syncSelection(){},renderControls(){}
+ });
+ vm.runInContext(section,context);
+ const tick=now=>{const frame=callbacks.entries().next().value;if(frame){callbacks.delete(frame[0]);frame[1](now)}};
+ return {context,calls,callbacks,tick};
+}
+test('selection style covers rings, canvas and legend; hover media rule is separate',()=>{
+ assert.match(css,/\.swatch:not\(\.moving\)\[aria-pressed=true\] i,\s*\.board:not\(\.dropping\) \.block\[aria-pressed=true\]::before,\s*\.label-pick\[aria-pressed=true\] i\s*\{\s*box-shadow:/);
+ assert.doesNotMatch(css,/,\s*@media/);
+});
+test('reveal starts next frame and completes at 120ms without a delayed timer',()=>{
+ const {context,calls,callbacks,tick}=setup();
+ vm.runInContext('revealShadeControls("olive")',context);
+ assert.equal(callbacks.size,1);
+ tick(16);
+ assert.ok(calls[0].top>100);
+ tick(120);
+ assert.equal(calls.at(-1).top,269);
+ assert.equal(callbacks.size,0);
+});
+test('no scroll when shade is visible; reduced motion scrolls instantly',()=>{
+ const visible=setup({bottom:700});
+ vm.runInContext('revealShadeControls("olive")',visible.context);
+ assert.equal(visible.callbacks.size,0);
+ assert.equal(visible.calls.length,0);
+ const reduced=setup({reduced:true});
+ vm.runInContext('revealShadeControls("olive")',reduced.context);
+ assert.equal(reduced.callbacks.size,0);
+ assert.equal(reduced.calls[0].top,269);
+});
+test('new touch or wheel cancels the pending reveal',()=>{
+ const {context,callbacks}=setup();
+ vm.runInContext('revealShadeControls("olive"); cancelShadeReveal()',context);
+ assert.equal(callbacks.size,0);
+});

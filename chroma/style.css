@@ -1334,6 +1334,23 @@ html {
   padding: 0;
   justify-content: flex-start;
   color: #777;
+  transition: color 90ms ease;
+}
+
+@media(hover:hover) and (pointer:fine) {
+  .label .remove:hover {
+    color: #C83B35;
+  }
+}
+
+.label .remove:focus-visible {
+  color: #C83B35;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .label .remove {
+    transition: none;
+  }
 }
 
 .label .remove svg {
@@ -1355,8 +1372,9 @@ html {
   grid-template-rows: 0fr;
   opacity: 0;
   transform: translateY(-3px);
-  /* The layout expands immediately so scrolling can begin on the same tap. */
-  transition: opacity 110ms ease,transform 120ms cubic-bezier(.22,.68,.2,1);
+  transition: grid-template-rows 120ms cubic-bezier(.22,.68,.2,1),
+              opacity 120ms ease,
+              transform 120ms cubic-bezier(.22,.68,.2,1);
 }
 
 .shade-controls.is-open {
@@ -1815,7 +1833,6 @@ rings show it. Native scrolling remains available before long-press lift. */
 The outer hit target never changes; only the painted color does. */
 :root {
   --color-inset: 3px;
-  --color-edge: 4px;
   --color-motion: 90ms cubic-bezier(.22,.75,.25,1);
 }
 
@@ -1852,13 +1869,11 @@ The outer hit target never changes; only the painted color does. */
   box-shadow: inset 0 0 0 var(--color-inset) #fff;
 }
 
-/* A selected color keeps the same inset on all four edges and in the legend.
-   A soft inner shadow distinguishes selection from the temporary hover cue. */
+/* Selection keeps a flat, even white inset without tonal shading. */
 .swatch:not(.moving)[aria-pressed=true] i,
 .board:not(.dropping) .block[aria-pressed=true]::before,
 .label-pick[aria-pressed=true] i {
-  box-shadow: inset 0 0 0 var(--color-inset) #fff,
-              inset 0 0 var(--color-edge) var(--color-inset) #0004;
+  box-shadow: inset 0 0 0 var(--color-inset) #fff;
 }
 
 @media(hover:hover) and (pointer:fine) {

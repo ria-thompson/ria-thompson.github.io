@@ -46,16 +46,18 @@ function choose(hex){
 }
 
 function revealShadeControls(target){
- // The grid opens immediately; only its opacity and position animate.
+ // Measure the full inner panel, not the currently animating grid row.
+ // Scrolling starts alongside the 120ms reveal, without waiting for layout.
  const rect=controls.getBoundingClientRect();
  const viewport=window.visualViewport;
  const viewportBottom=viewport?viewport.offsetTop+viewport.height:innerHeight;
- // offsetHeight includes the full panel, even as its 3px translation settles.
- const bottom=rect.top+controls.offsetHeight+3;
+ const fullHeight=Math.max(controls.offsetHeight,controls.querySelector('.shade-inner').offsetHeight);
+ const bottom=rect.top+fullHeight+3;
  const distance=bottom+16-viewportBottom;
  if(distance<=1)return;
  const start=window.scrollY;
- const destination=Math.min(start+distance,Math.max(0,document.documentElement.scrollHeight-innerHeight));
+ const pendingHeight=Math.max(0,fullHeight-controls.offsetHeight);
+ const destination=Math.min(start+distance,Math.max(0,document.documentElement.scrollHeight+pendingHeight-innerHeight));
  if(destination<=start)return;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
   window.scrollTo({top:destination,behavior:'instant'});
@@ -67,7 +69,12 @@ function revealShadeControls(target){
   const progress=Math.min(1,Math.max(0,(now-began)/SHADE_SCROLL_MS));
   const ease=1-(1-progress)**3;
   window.scrollTo({top:start+(destination-start)*ease,behavior:'instant'});
-  shadeRevealFrame=progress<1?requestAnimationFrame(advance):0;
+  if(progress<1){shadeRevealFrame=requestAnimationFrame(advance);return}
+  // The browser may clamp the final scroll while the last grid frame settles.
+  shadeRevealFrame=window.scrollY<destination-1?requestAnimationFrame(()=>{
+   shadeRevealFrame=0;
+   if(selected===target&&!drag&&!resize)window.scrollTo({top:destination,behavior:'instant'});
+  }):0;
  }
  shadeRevealFrame=requestAnimationFrame(advance);
 }

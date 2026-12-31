@@ -7,12 +7,12 @@ const source = fs.readFileSync(path.join(__dirname,'../chroma/app.js'),'utf8');
 const css = fs.readFileSync(path.join(__dirname,'../chroma/style.css'),'utf8');
 const section = source.slice(source.indexOf('let shadeRevealFrame=0;'),source.indexOf('function syncSelection()'));
 
-function setup({bottom=900,height=130,reduced=false}={}){
+function setup({bottom=900,height=130,visibleHeight=height,reduced=false}={}){
  const calls=[],callbacks=new Map();let next=0;
  const window={scrollY:100,visualViewport:{offsetTop:0,height:750},scrollTo(opts){calls.push(opts);this.scrollY=opts.top}};
  const context=vm.createContext({
   window,innerHeight:750,document:{documentElement:{scrollHeight:1500},addEventListener(){},dispatchEvent(){}},
-  controls:{getBoundingClientRect:()=>({top:bottom-height}),offsetHeight:height},
+  controls:{getBoundingClientRect:()=>({top:bottom-height}),offsetHeight:visibleHeight,querySelector:()=>({offsetHeight:height})},
   selected:'olive',drag:null,resize:null,
   performance:{now:()=>0},matchMedia:()=>({matches:reduced}),
   requestAnimationFrame(fn){callbacks.set(++next,fn);return next},
@@ -51,4 +51,15 @@ test('new touch or wheel cancels the pending reveal',()=>{
  const {context,callbacks}=setup();
  vm.runInContext('revealShadeControls("olive"); cancelShadeReveal()',context);
  assert.equal(callbacks.size,0);
+});
+
+test('opening scroll uses full shade height while the panel is still collapsed',()=>{
+ const {context,calls,tick}=setup({visibleHeight:0});
+ vm.runInContext('revealShadeControls("olive")',context);
+ tick(120);
+ assert.equal(calls.at(-1).top,269);
+});
+test('shade panel expands and collapses with the same timing',()=>{
+ assert.match(css,/grid-template-rows 120ms[\s\S]*?opacity 120ms[\s\S]*?transform 120ms/);
+ assert.match(css,/\.label \.remove:hover\s*\{\s*color: #C83B35/);
 });

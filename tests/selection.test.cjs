@@ -30,22 +30,16 @@ test('selection insets rings and canvas but leaves legend colors at full size',(
  assert.match(css,/\.label-pick:focus-visible/);
  assert.doesNotMatch(css,/,\s*@media/);
 });
-test('ring swatches use the shared hover inset and a click-only 200ms bounce',()=>{
- assert.match(css,/\.swatch:not\(\.moving\)\[aria-pressed=false\]:hover i/);
- assert.match(css,/\.swatch:not\(\.moving\)\[aria-pressed=true\]\.locking i\s*\{\s*animation: swatch-lock 200ms/);
- assert.match(css,/@keyframes swatch-lock\s*\{\s*0%, 100%\s*\{ box-shadow: inset 0 0 0 var\(--color-inset\) #fff; \}\s*45%\s*\{ box-shadow: inset 0 0 0 1px #fff;/);
- const fn=source.slice(source.indexOf('function toggleRingSwatch'),source.indexOf('function renderRings'));
- let pressed=false,allowed=true,reduced=false,suppressed=false;
- const classes=new Set();
- const button={getAttribute:()=>String(pressed),classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}};
- const context=vm.createContext({button,Date:{now:()=>10},get suppressClickUntil(){return suppressed?20:0},toggle:()=>{if(allowed)pressed=!pressed},matchMedia:()=>({matches:reduced})});
- vm.runInContext(fn,context);
- const click=()=>vm.runInContext('toggleRingSwatch({},button)',context);
- click();assert.equal(pressed,true);assert.ok(classes.has('locking'));
- click();assert.equal(pressed,false);assert.ok(!classes.has('locking'));
- allowed=false;click();assert.ok(!classes.has('locking'));
- allowed=true;suppressed=true;click();assert.equal(pressed,false);
- suppressed=false;reduced=true;click();assert.equal(pressed,true);assert.ok(!classes.has('locking'));
+test('ring swatches expand on press and settle on release, not after click',()=>{
+ const hover=css.lastIndexOf('.swatch:not(.moving)[aria-pressed=false]:hover i');
+ const press=css.indexOf('.swatch:not(.moving)[aria-pressed]:active i');
+ assert.ok(hover>=0&&press>hover,'active rule overrides hover');
+ assert.match(css,/@media\(prefers-reduced-motion:no-preference\)\s*\{\s*\.swatch:not\(\.moving\)\[aria-pressed\]:active i\s*\{\s*box-shadow: inset 0 0 0 1px #fff;\s*transition: box-shadow 45ms/);
+ assert.match(css,/--color-inset: 3px;/);
+ assert.match(css,/--color-motion: 90ms/);
+ assert.doesNotMatch(css,/swatch-lock|\.locking/);
+ assert.doesNotMatch(source,/locking|toggleRingSwatch/);
+ assert.match(source,/b\.addEventListener\('click',\(\)=>\{if\(Date\.now\(\)>suppressClickUntil\)toggle\(c\)\}\)/);
 });
 test('reveal starts next frame and completes at 120ms without a delayed timer',()=>{
  const {context,calls,callbacks,tick}=setup();

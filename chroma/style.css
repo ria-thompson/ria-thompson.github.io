@@ -1887,18 +1887,6 @@ The outer hit target never changes; only the painted color does. */
   outline: none;
 }
 
-/* One click pulse for every ring; the hit target stays full size. */
-@media(prefers-reduced-motion:no-preference) {
-  .swatch:not(.moving)[aria-pressed=true].locking i {
-    animation: swatch-lock 200ms cubic-bezier(.22,.75,.25,1);
-  }
-}
-
-@keyframes swatch-lock {
-  0%, 100% { box-shadow: inset 0 0 0 var(--color-inset) #fff; }
-  45% { box-shadow: inset 0 0 0 1px #fff; }
-}
-
 .swatch:not(.moving)[aria-pressed=false]:active i, .board:not(.dropping) .block[aria-pressed=false]:active::before {
   box-shadow: inset 0 0 0 var(--color-inset) #fff;
 }
@@ -1913,6 +1901,15 @@ The outer hit target never changes; only the painted color does. */
   .swatch:not(.moving)[aria-pressed=false]:hover i,
   .board:not(.dropping) .block[aria-pressed=false]:hover::before {
     box-shadow: inset 0 0 0 var(--color-inset) #fff;
+  }
+}
+
+/* Press grows immediately; releasing returns to the hover/selected inset.
+   The painted surface moves, never the button or its neighbors. */
+@media(prefers-reduced-motion:no-preference) {
+  .swatch:not(.moving)[aria-pressed]:active i {
+    box-shadow: inset 0 0 0 1px #fff;
+    transition: box-shadow 45ms cubic-bezier(.22,.75,.25,1);
   }
 }
 

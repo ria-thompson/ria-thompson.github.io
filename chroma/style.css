@@ -743,6 +743,9 @@ body {
 }
 
 .about-copy {
+  width: 100%;
+  max-width: 60ch;
+  margin-left: auto;
   padding: 4px 0 32px;
   font-size: 16px;
   line-height: 1.4;
@@ -753,9 +756,8 @@ body {
 .about-copy p {
   font: inherit;
   color: inherit;
-  max-width: 49ch;
-  margin: 0 0 24px auto;
-  text-wrap: balance;
+  margin: 0 0 24px;
+  text-wrap: wrap;
 }
 
 .about-copy p:last-child {
@@ -1891,19 +1893,9 @@ The outer hit target never changes; only the painted color does. */
   }
 }
 
-.about-copy .about-quote {
-  font-size: var(--ring-label-size);
-  color: var(--muted);
-}
-
-.about-copy .about-quote cite {
-  display: block;
-  font-style: normal;
-  margin-top: 5px;
-}
-
-@media(min-width:820px) {
-  .about-copy p {
-    max-width: 60ch;
+/* Keep a shared column on desktop and fill the page gutters on mobile. */
+@media(max-width:819px) {
+  .about-copy {
+    max-width: none;
   }
 }

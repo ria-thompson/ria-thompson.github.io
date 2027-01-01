@@ -24,23 +24,23 @@ async function takeDiscard(){
  return n.src;
 }
 (async()=>{
- assert.equal(run('deckOrder.length'),8);
+ assert.equal(run('deckOrder.length'),12);
  assert.equal(run('references.some(r=>r.src==="reference-5.webp")'),false);
  assert.notEqual(run('JSON.stringify(shuffleDeck([0,1,2,3],()=>0))'),run('JSON.stringify(shuffleDeck([0,1,2,3],()=>.999))'));
  const expected=JSON.parse(run('JSON.stringify(deckOrder.map(i=>references[i].src))'));
  expected.splice(5,0,'leave-some-ticket.png');
  const all=new Set();
- for(let i=0;i<9;i++){
+ for(let i=0;i<13;i++){
   const src=await takeDiscard();
   assert.ok(!all.has(src),"Discarded ticket returned: "+src);
   assert.equal(src==="leave-some-ticket.png",i===5,"Joke must be the sixth ticket only");
   assert.equal(src,expected[i],"Follow the new shuffled order");
   all.add(src);
  }
- assert.equal(all.size,9);assert.equal(run('seen.size'),9);
+ assert.equal(all.size,13);assert.equal(run('seen.size'),13);
  assert.equal(run('next'),null);
  assert.equal(els['#paper'].style.visibility,'hidden');
- run('dispense()');await sleep();assert.equal(run('count'),9);
- assert.equal(els['#bin'].children.filter(e=>e.className==='ball').length,9);
- console.log('PASS: eight unique memes, joke exactly sixth, discarded tickets never return.');
+ run('dispense()');await sleep();assert.equal(run('count'),13);
+ assert.equal(els['#bin'].children.filter(e=>e.className==='ball').length,13);
+ console.log('PASS: twelve unique memes, joke exactly sixth, discarded tickets never return.');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -68,8 +68,9 @@ test('each personal project is a single native link enclosing title, date and pr
   const section=html.match(/<section class="experience projects"[\s\S]*?<\/section>/)[0];
   const rows=[...section.matchAll(/<li>([\s\S]*?)<\/li>/g)];
   assert.equal(rows.length,4);
-  const destinations=['please-take-one/','https://girlzread.com/','chroma/','https://52slow.xyz/'];
+  const destinations=['please-take-one/','https://52slow.xyz/','https://girlzread.com/','chroma/'];
   assert.ok(rows[0][1].includes('<span class="date">2027</span>'));
+  assert.ok(rows[1][1].includes('<span class="date">2027</span>'));
   rows.forEach(([,row],i)=>{
     assert.match(row,/^\s*<a class="cue-link project-link"[^>]*>[\s\S]*<\/a>\s*$/);
     assert.equal([...row.matchAll(/<a\s/g)].length,1);

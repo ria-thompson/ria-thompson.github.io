@@ -1856,6 +1856,7 @@ rings show it. Native scrolling remains available before long-press lift. */
    The outer hit target never changes; only the painted color does. */
 :root {
   --color-inset: 3px;
+  --ring-selected-inset: 4px;
   --palette-inset: 5px;
   --color-motion: 90ms cubic-bezier(.22,.75,.25,1);
 }
@@ -1899,9 +1900,11 @@ rings show it. Native scrolling remains available before long-press lift. */
 }
 
 /* Selection keeps a flat, borderless color chip at each scale. */
-.swatch:not(.moving)[aria-pressed=false]:active i,
-.swatch:not(.moving)[aria-pressed=true] i {
+.swatch:not(.moving)[aria-pressed=false]:active i {
   box-shadow: inset 0 0 0 var(--color-inset) #fff;
+}
+.swatch:not(.moving)[aria-pressed=true] i {
+  box-shadow: inset 0 0 0 var(--ring-selected-inset) #fff;
 }
 
 .board:not(.dropping) .block[aria-pressed=false]:active::before,

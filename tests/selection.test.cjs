@@ -24,7 +24,7 @@ function setup({bottom=900,height=130,visibleHeight=height,reduced=false}={}){
  return {context,calls,callbacks,tick};
 }
 test('selection insets rings and canvas but leaves legend colors at full size',()=>{
- assert.match(css,/\.swatch:not\(\.moving\)\[aria-pressed=true\] i\s*\{\s*box-shadow: inset 0 0 0 var\(--color-inset\)/);
+ assert.match(css,/\.swatch:not\(\.moving\)\[aria-pressed=true\] i\s*\{\s*box-shadow: inset 0 0 0 var\(--ring-selected-inset\)/);
  assert.match(css,/\.board:not\(\.dropping\) \.block\[aria-pressed=true\]::before\s*\{\s*box-shadow: inset 0 0 0 var\(--palette-inset\) #fff/);
  assert.match(css,/\.label-pick i\s*\{\s*border: 0;\s*box-shadow: none;\s*outline: none;/);
  assert.doesNotMatch(css,/\.label-pick\[aria-pressed=(?:true|false)\]/);
@@ -35,6 +35,7 @@ test('palette blocks share an equal inset based on the board height without chan
  assert.match(css,/--palette-inset: 5px/);
  assert.match(css,/@supports \(container-type: size\) and \(width: 1cqh\)\s*\{\s*\.board\s*\{\s*container-type: size;\s*--palette-inset: 2\.5cqh;/);
  assert.match(css,/--color-inset: 3px/);
+ assert.match(css,/--ring-selected-inset: 4px/);
  assert.match(css,/\.board:not\(\.dropping\) \.block::before\s*\{[\s\S]*?box-shadow: none;\s*transition: box-shadow var\(--color-motion\)/);
  assert.match(css,/\.board:not\(\.dropping\) \.block\[aria-pressed=false\]:hover::before\s*\{\s*box-shadow: inset 0 0 0 var\(--palette-inset\) #fff/);
  assert.doesNotMatch(css,/--palette-inset: 6\.25%/);

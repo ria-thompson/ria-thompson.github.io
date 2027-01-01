@@ -10,7 +10,7 @@ info.addEventListener('click',()=>{
  const wordmark=document.getElementById('backPortfolio');
  
  const page=document.getElementById('chromaPage');
- const suffixes=[document.querySelector('.masthead-slash'),document.getElementById('chromaTitle')];
+ const suffixes=[document.getElementById('chromaTitle')];
  let frame=0;
  function luminance(color){
   const hex=color.match(/^#([0-9a-f]{6})$/i);

@@ -1969,3 +1969,11 @@ rings show it. Native scrolling remains available before long-press lift. */
     max-width: none;
   }
 }
+
+/* Keep the original Archivo identity on the left, with the project label
+   grouped with the information control at the right edge. */
+.masthead-inner{gap:4px}
+.masthead-lockup{flex:1;justify-content:space-between;gap:8px}
+.masthead-lockup .wordmark{margin-left:auto;text-align:right}
+.info-button{justify-content:center;padding-right:0}
+.info-button .info-ink{right:13px}

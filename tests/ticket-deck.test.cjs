@@ -25,16 +25,16 @@ async function takeDiscard(){
 }
 (async()=>{
  const all=new Set();
- for(let i=0;i<9;i++){
+ for(let i=0;i<10;i++){
   const src=await takeDiscard();
   assert.ok(!all.has(src),"Discarded ticket returned: "+src);
   assert.equal(src==="greedy-ticket.png",i===5,"Joke must be the sixth ticket only");
   all.add(src);
  }
- assert.equal(all.size,9);assert.equal(run('seen.size'),9);
+ assert.equal(all.size,10);assert.equal(run('seen.size'),10);
  assert.equal(run('next'),null);
  assert.equal(els['#paper'].style.visibility,'hidden');
- run('dispense()');await sleep();assert.equal(run('count'),9);
- assert.equal(els['#bin'].children.filter(e=>e.className==='ball').length,9);
- console.log('PASS: eight unique memes, joke exactly sixth, discarded tickets never return.');
+ run('dispense()');await sleep();assert.equal(run('count'),10);
+ assert.equal(els['#bin'].children.filter(e=>e.className==='ball').length,10);
+ console.log('PASS: nine unique memes, joke exactly sixth, discarded tickets never return.');
 })().catch(e=>{console.error(e);process.exitCode=1});

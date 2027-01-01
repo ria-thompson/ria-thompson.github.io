@@ -598,9 +598,10 @@ async function discard(ticket){
  primeAudio();ticket.dataset.discarding="1";ticket.style.pointerEvents="none";ticket.classList.remove("dragging","pressed");bin.classList.remove("ready","targeted");
  const r=ticket.getBoundingClientRect(),angle=Number(ticket.dataset.angle)||0,index=Number(ticket.dataset.reference);
  const b=binBounds(),mouthX=b.left+b.width*.50,mouthY=b.top+b.height*.112;
- const startScale=Number(ticket.dataset.poseScale)||1,fullHeight=r.height/startScale,fullWidth=r.width/startScale;
- const liftScale=Math.min(1,Math.max(.3,(mouthY-galleryTop()-32)/Math.max(1,fullHeight)));
- const crushX=mouthX,crushY=mouthY-fullHeight*liftScale*.5-15;
+ const startScale=Number(ticket.dataset.poseScale)||1,fullHeight=ticket.offsetHeight,fullWidth=ticket.offsetWidth;
+ const visibleHeight=fullHeight*Math.abs(Math.cos(angle*Math.PI/180))+fullWidth*Math.abs(Math.sin(angle*Math.PI/180));
+ const liftScale=Math.min(1,Math.max(.3,(mouthY-galleryTop()-32)/Math.max(1,visibleHeight)));
+ const crushX=mouthX,crushY=mouthY-visibleHeight*liftScale*.5-15;
  const dx=crushX-(r.left+r.width/2),dy=crushY-(r.top+r.height/2),translate="translate("+dx+"px,"+dy+"px) ";
  const at=(a,x,y)=>translate+"rotate("+a+"deg) scale("+(x*liftScale)+","+(y*liftScale)+")";
  ticket.style.zIndex=++ticketLayer;status.textContent="Moving reference above the wastebasket.";
@@ -727,24 +728,28 @@ function ticketPose(ticket){
  return {scale:Number(ticket.dataset.poseScale)||1,angle:Number(ticket.dataset.angle)||0,
  cx:parseFloat(ticket.style.left)+ticket.offsetWidth/2,cy:parseFloat(ticket.style.top)+ticket.offsetHeight/2};
 }
-function resizeTicket(ticket,start,scale,x,y){
- const next=clampTicketScale(ticket,scale),ratio=next/start.scale;
- ticket.style.left=(x+(start.cx-start.x)*ratio-ticket.offsetWidth/2)+"px";
- ticket.style.top=(y+(start.cy-start.y)*ratio-ticket.offsetHeight/2)+"px";
- ticket.style.transform="rotate("+start.angle+"deg) scale("+next+")";
- ticket.dataset.poseScale=next;
+function resizeTicket(ticket,start,scale,x,y,turn=0){
+ const next=clampTicketScale(ticket,scale),ratio=next/start.scale,angle=start.angle+turn;
+ // Scale and rotate around the two fingers' midpoint, not the paper's center.
+ const rad=turn*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);
+ const dx=start.cx-start.x,dy=start.cy-start.y;
+ ticket.style.left=(x+(c*dx-s*dy)*ratio-ticket.offsetWidth/2)+"px";
+ ticket.style.top=(y+(s*dx+c*dy)*ratio-ticket.offsetHeight/2)+"px";
+ ticket.style.transform="rotate("+angle+"deg) scale("+next+")";
+ ticket.dataset.poseScale=next;ticket.dataset.angle=angle;
+ ticket.style.setProperty("--shadow-angle",angle+"deg");
 }
 function makeDraggable(ticket){
  let held=null,pinch=null,native=null;
  const fingers=new Map();
- ticket.setAttribute("aria-label","Meme ticket. Drag to move, pinch or use plus and minus to resize. Press Delete to discard.");
- ticket.title="Drag to move; pinch to resize";
+ ticket.setAttribute("aria-label","Meme ticket. Drag to move, pinch to resize and turn, or use plus and minus to resize. Press Delete to discard.");
+ ticket.title="Drag to move; pinch to resize and turn";
  const controller={addFinger(e){
   if(fingers.size!==1||fingers.has(e.pointerId)||ticket.dataset.discarding)return false;
   addPointer(e);return true;
  }};
  const coords=e=>({x:e.clientX,y:e.clientY,id:e.pointerId});
- const pair=()=>{const [a,b]=[...fingers.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}};
+ const pair=()=>{const [a,b]=[...fingers.values()],dx=b.x-a.x,dy=b.y-a.y;return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.max(1,Math.hypot(dx,dy)),direction:Math.atan2(dy,dx)*180/Math.PI}};
  const startAt=(x,y)=>({...ticketPose(ticket),x,y});
  // The sheet follows the grip exactly; only its free edges have inertia.
  // A damped spring bends with velocity, gently relaxes and returns to flat
@@ -785,7 +790,7 @@ function makeDraggable(ticket){
  }
  function beginPinch(){
   clearDock();held=null;
-  const p=pair();pinch={...startAt(p.x,p.y),distance:p.distance,moved:false};
+  const p=pair();pinch={...startAt(p.x,p.y),distance:p.distance,direction:p.direction,turn:0,moved:false};
   ticket.classList.add("dragging");ticket.classList.add("resizing");
  }
  function addPointer(e){
@@ -805,7 +810,10 @@ function makeDraggable(ticket){
   if(!fingers.has(e.pointerId))return;
   fingers.set(e.pointerId,coords(e));
   if(pinch&&fingers.size>=2){
-   const p=pair();pinch.moved=true;resizeTicket(ticket,pinch,pinch.scale*p.distance/pinch.distance,p.x,p.y);return;
+   const p=pair();pinch.moved=true;
+   // Unwrap the angle across ±180 degrees for continuous turning.
+   if(p.distance>4){pinch.turn+=((p.direction-pinch.direction+540)%360)-180;pinch.direction=p.direction}
+   resizeTicket(ticket,pinch,pinch.scale*p.distance/pinch.distance,p.x,p.y,pinch.turn);return;
   }
   if(native||!held||held.id!==e.pointerId)return;
   const dx=e.clientX-held.x,dy=e.clientY-held.y;
@@ -854,13 +862,13 @@ function makeDraggable(ticket){
   held=null;pinch=null;native=null;clearDock();
   ticket.classList.remove("pressed","dragging","resizing");
   if(target){discard(ticket);return}
-  // The size selected by pinching persists after both fingers are lifted.
+  // The size and angle selected by pinching persist after both fingers are lifted.
   keepReachable();
  }
  ticket.addEventListener("pointerup",e=>release(e));
  ticket.addEventListener("pointercancel",e=>release(e,true));
  // Safari native events provide a fallback if Pointer Events omit the
- // two-finger scale changes. Both paths share the same original anchor.
+ // two-finger scale/rotation changes. Both paths share the same original anchor.
  function gesturePoint(e){const p=ticketPose(ticket);const valid=Number.isFinite(e.clientX)&&Number.isFinite(e.clientY)&&(e.clientX!==0||e.clientY!==0);return {x:valid?e.clientX:(native?.x??p.cx),y:valid?e.clientY:(native?.y??p.cy)}}
  ticket.addEventListener("gesturestart",e=>{
   if(ticket.dataset.discarding)return;e.preventDefault();
@@ -869,7 +877,7 @@ function makeDraggable(ticket){
  },{passive:false});
  ticket.addEventListener("gesturechange",e=>{
   e.preventDefault();if(!native||pinch?.moved||!Number.isFinite(e.scale))return;
-  const p=gesturePoint(e);resizeTicket(ticket,native,native.scale*e.scale,p.x,p.y);
+  const p=gesturePoint(e);resizeTicket(ticket,native,native.scale*e.scale,p.x,p.y,Number.isFinite(e.rotation)?e.rotation:0);
  },{passive:false});
  ticket.addEventListener("gestureend",e=>{
   e.preventDefault();native=null;if(fingers.size<2)rebaseRemaining();if(!fingers.size){ticket.classList.remove("pressed");keepReachable()}
@@ -895,7 +903,8 @@ function makeDraggable(ticket){
    available wall space. Never move a ticket the visitor has already placed. */
 function staggeredTicketPosition(ticket,x,y,w,h,side){
  const old=Array.from(collection.children).filter(t=>t!==ticket&&!t.dataset.discarding).map(t=>{
-  const scale=Number(t.dataset.poseScale)||1,tw=t.offsetWidth*scale,th=t.offsetHeight*scale;
+  const scale=Number(t.dataset.poseScale)||1,a=(Number(t.dataset.angle)||0)*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
+  const tw=(t.offsetWidth*c+t.offsetHeight*s)*scale,th=(t.offsetWidth*s+t.offsetHeight*c)*scale;
   const left=parseFloat(t.style.left)+(t.offsetWidth-tw)/2,top=parseFloat(t.style.top)+(t.offsetHeight-th)/2;
   return {left,top,right:left+tw,bottom:top+th};
  }).filter(r=>Number.isFinite(r.left)&&Number.isFinite(r.top));

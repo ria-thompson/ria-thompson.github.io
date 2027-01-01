@@ -295,13 +295,22 @@ const references=[
  {src:"reference-2.webp",w:259,h:194},
  {src:"reference-3.webp",w:1206,h:1205,alt:"A monkey riding a horse. For what the monkey considers business, the horse considers play."},
  {src:"reference-4.jpeg",w:728,h:964,alt:"Mister Rogers: In a way, you’ve already won in this world, because you’re the only one who can be you."},
- {src:"reference-5.webp",w:941,h:942,alt:"No cocky shit but the Grass gone be Green on whatever the fuck side im on"},
  {src:"reference-6.jpeg",w:1320,h:1309,alt:"A horse floating above a parking lot under a grey sky."},
  {src:"reference-7.jpeg",w:1206,h:1467,alt:"I am going to take all this pain and suffering and turn it into a really beautiful weekend in NYC that starts with happy hour on Thursday and leaves me with $600 less than I started with by Sunday evening."},
  {src:"reference-8.webp",w:1206,h:1111,alt:"Hands occupied with blessings can’t hold no grudges."},
  {src:"reference-9.webp",w:1184,h:1198,alt:"A presenter with arms raised in front of a slide that reads KYS — Know Your Self."},
- {src:"greedy-ticket.png",w:780,h:380,joke:true,alt:"All right, that’s enough. Don’t be greedy."}
+ {src:"leave-some-ticket.png",w:780,h:380,joke:true,alt:"please leave some for the rest of us."}
 ];
+// A fresh shuffled deck on each page load; discarded tickets never re-enter it.
+function shuffleDeck(indices,random=Math.random){
+ const order=indices.slice();
+ for(let i=order.length-1;i>0;i--){
+  const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]];
+ }
+ return order;
+}
+const deckOrder=shuffleDeck(references.map((_,i)=>i).filter(i=>!references[i].joke));
+const jokeOrder=references.map((_,i)=>i).filter(i=>references[i].joke);
 const active=new Set(),seen=new Set();
 const paper=document.querySelector("#paper"),feed=document.querySelector("#feed"),print=document.querySelector("#print"),collection=document.querySelector("#collection"),status=document.querySelector("#status"),photo=document.querySelector(".photo");
 let last=-1,pick,next,drag=null,busy=false,autoFeeding=false,count=0,base=65,amount=0,threshold=180,clickMark=0,audioCtx;
@@ -398,10 +407,10 @@ function sound(kind="tick"){try{if(!primeAudio())return;const t=audioCtx.current
 function prepare(){
  // After five ordinary references, the next pull is the one-off joke.
  // Every reference is a one-time pull for this visit, even after disposal.
- const available=references.map((_,i)=>i).filter(i=>!seen.has(i)&&!active.has(i)&&(count===5?references[i].joke:!references[i].joke));
+ const available=(count===5?jokeOrder:deckOrder).filter(i=>!seen.has(i)&&!active.has(i));
  const shadow=document.querySelector("#slot-shadow");
  print.replaceChildren();if(!available.length){next=null;paper.style.visibility="hidden";paper.tabIndex=-1;paper.setAttribute("aria-disabled","true");shadow.hidden=true;status.textContent="All references taken.";return false}
- pick=available[Math.floor(Math.random()*available.length)];next=references[pick];const img=new Image();img.src=next.src;img.width=next.w;img.height=next.h;img.alt=next.alt||"Original meme";print.append(img);img.onload=size;paper.style.visibility="visible";paper.tabIndex=0;paper.removeAttribute("aria-disabled");shadow.hidden=false;size();return true
+ pick=available[0];next=references[pick];const img=new Image();img.src=next.src;img.width=next.w;img.height=next.h;img.alt=next.alt||"Original meme";print.append(img);img.onload=size;paper.style.visibility="visible";paper.tabIndex=0;paper.removeAttribute("aria-disabled");shadow.hidden=false;size();return true
  }
 function size(){if(drag||busy||autoFeeding)return;base=Math.max(23,feed.clientWidth*.62);amount=base;threshold=Math.max(base+24,document.querySelector(".paper-sheet").scrollHeight+3);paper.style.setProperty("--feed",base+"px");paper.style.setProperty("--tilt","0deg");paper.style.setProperty("--paper-flex","0deg")}
 function feedTo(h,tilt=0){amount=h;paper.style.setProperty("--feed",h+"px");paper.style.setProperty("--tilt",tilt+"deg");paper.style.setProperty("--paper-flex",Math.min(13,Math.max(0,(h-base)*.18))+"deg");if(Math.abs(h-clickMark)>13){sound();clickMark=h}}

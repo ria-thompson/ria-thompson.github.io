@@ -393,15 +393,19 @@ function playMedia(name,delayMs=0){
  const media=mediaPlayers[name];if(!media)return false;
  const begin=()=>{
   const p=media.player,mark=++media.version;media.priming=false;
+  const started=performance.now(),fallback=()=>{if(media.version===mark&&(name!=="rip"||performance.now()-started<90))playWeb(name)};
   try{
    if(!p.paused)p.pause();p.muted=false;if(p.currentTime>.001)p.currentTime=0;p.volume=cueGain[name];
-   Promise.resolve(p.play()).then(()=>{if(media.version===mark)media.primed=true}).catch(()=>playWeb(name));
-  }catch{playWeb(name)}
+   Promise.resolve(p.play()).then(()=>{if(media.version===mark)media.primed=true}).catch(fallback);
+  }catch{fallback()}
  };
  if(delayMs>0)setTimeout(begin,Math.max(0,delayMs-15));else begin();
  return true;
 }
 function foley(name,delayMs=0){
+ // The rip is transient and must begin immediately, even on iPhone.
+ // Prefer the already-decoded, low-latency buffer; native media is the unlock fallback.
+ if(name==="rip")return playWeb(name,0)||playMedia(name,0);
  // Native media playback is less prone to the iPhone silent-mode issue;
  // Web Audio is the low-latency route on desktop and a mobile fallback.
  if(appleMobile&&mediaPlayers[name])return playMedia(name,delayMs);
@@ -911,15 +915,16 @@ function staggeredTicketPosition(ticket,x,y,w,h,side){
  }
  return best;
 }
-function dispense(){if(busy||!next)return;busy=true;autoFeeding=false;last=pick;active.add(pick);seen.add(pick);count++;const rect=paper.getBoundingClientRect(),ticket=document.createElement("article");ticket.className="receipt";ticket.tabIndex=0;ticket.setAttribute("role","group");ticket.setAttribute("aria-label","Meme ticket");ticket.dataset.reference=pick;const sheet=document.createElement("div");sheet.className="receipt-sheet ticket-stock";const img=new Image();img.src=next.src;img.width=next.w;img.height=next.h;img.alt=next.alt||"Original meme";const arrow=document.createElement("span");arrow.className="ticket-arrow";arrow.setAttribute("aria-hidden","true");sheet.append(img,arrow);ticket.append(sheet);collection.append(ticket);makeDraggable(ticket);ticket.style.zIndex=++ticketLayer;
+function dispense(){if(busy||!next)return;busy=true;autoFeeding=false;last=pick;active.add(pick);seen.add(pick);count++;const rect=paper.getBoundingClientRect();
+// Detachment is the cue: hide the attached stock and play the rip before any layout or flight work.
+paper.style.visibility="hidden";foley("rip");
+const ticket=document.createElement("article");ticket.className="receipt";ticket.tabIndex=0;ticket.setAttribute("role","group");ticket.setAttribute("aria-label","Meme ticket");ticket.dataset.reference=pick;const sheet=document.createElement("div");sheet.className="receipt-sheet ticket-stock";const img=new Image();img.src=next.src;img.width=next.w;img.height=next.h;img.alt=next.alt||"Original meme";const arrow=document.createElement("span");arrow.className="ticket-arrow";arrow.setAttribute("aria-hidden","true");sheet.append(img,arrow);ticket.append(sheet);collection.append(ticket);makeDraggable(ticket);ticket.style.zIndex=++ticketLayer;
 const mobile=innerWidth<650,w=ticket.offsetWidth,h=ticket.offsetHeight,side=count%2===1?1:-1;
 const baseX=mobile?side===1?innerWidth-w-16:16:side===1?Math.min(innerWidth-w-34,innerWidth*.68):Math.max(34,innerWidth*.32-w);
 const binTop=bin.getBoundingClientRect().top;const baseY=mobile?Math.max(galleryTop()+12,Math.min(innerHeight-h-24,binTop-h-14)):Math.max(galleryTop()+12,Math.min(binTop-h-12,rect.top-60+Math.random()*100));
 const {x,y}=staggeredTicketPosition(ticket,baseX,baseY,w,h,side);
 const rotation=(Math.random()*8+3)*side;ticket.style.left=x+"px";ticket.style.top=y+"px";ticket.style.transform="rotate("+rotation+"deg)";ticket.dataset.angle=rotation;ticket.dataset.poseScale=1;ticket.style.setProperty("--shadow-angle",rotation+"deg");
 const scale=Math.max(.1,rect.width/w),dx=rect.left+rect.width/2-(x+w/2),dy=rect.top+rect.height/2-(y+h/2);
-// Release the stock and start the preloaded rip in the very same event.
-paper.style.visibility="hidden";foley("rip");
 ticket.animate([{transform:"translate("+dx+"px,"+dy+"px) scale("+scale+") rotate(0deg)",opacity:.95},{transform:"translate("+dx*.35+"px,"+(dy*.3+28)+"px) scale(1.04) rotate("+(rotation+side*9)+"deg)",offset:.72},{transform:"rotate("+rotation+"deg)",opacity:1}],{duration:reduced?1:490,easing:"cubic-bezier(.24,.75,.25,1)"});
 
 status.textContent="Reference dispensed.";setTimeout(()=>{reset();if(next)paper.animate([{opacity:0,transform:"translateY(-8px)"},{opacity:1,transform:"translateY(0)"}],{duration:reduced?1:140})},reduced?1:200)}

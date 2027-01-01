@@ -88,7 +88,7 @@ test('Please Take One has a canonical route and a working legacy redirect',()=>{
   const html=readFileSync(path.join(__dirname,'../please-take-one/index.html'),'utf8');
   assert.ok(html.includes('<title>Please Take One — Ria Thompson</title>'));
   assert.ok(html.includes('rel="canonical" href="https://riathompson.com/please-take-one/"'));
-  for(const asset of ['dispenser.webp','steel-wastebasket-front.webp','paper-grain.webp','crumpled.webp','reference-1.webp','reference-2.webp','reference-3.webp','reference-4.jpeg','reference-6.jpeg','reference-7.jpeg','reference-8.webp','reference-9.webp','reference-10.png','reference-11.webp','reference-12.webp','reference-13.jpeg','leave-some-ticket.png']){
+  for(const asset of ['dispenser.webp','steel-wastebasket-front.webp','paper-grain.webp','crumpled.webp','reference-1.webp','reference-2.webp','reference-3.webp','reference-4.jpeg','reference-6.jpeg','reference-7.jpeg','reference-8.webp','reference-9.webp','reference-10.png','reference-11.webp','reference-12.webp','reference-13.jpeg','enough-ticket.png']){
     assert.ok(existsSync(path.join(__dirname,'../please-take-one',asset)),asset);
   }
   const legacy=readFileSync(path.join(__dirname,'../insp-o-matic/index.html'),'utf8');

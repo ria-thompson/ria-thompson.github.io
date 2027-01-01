@@ -28,12 +28,12 @@ async function takeDiscard(){
  assert.equal(run('references.some(r=>r.src==="reference-5.webp")'),false);
  assert.notEqual(run('JSON.stringify(shuffleDeck([0,1,2,3],()=>0))'),run('JSON.stringify(shuffleDeck([0,1,2,3],()=>.999))'));
  const expected=JSON.parse(run('JSON.stringify(deckOrder.map(i=>references[i].src))'));
- expected.splice(5,0,'leave-some-ticket.png');
+ expected.splice(5,0,'enough-ticket.png');
  const all=new Set();
  for(let i=0;i<13;i++){
   const src=await takeDiscard();
   assert.ok(!all.has(src),"Discarded ticket returned: "+src);
-  assert.equal(src==="leave-some-ticket.png",i===5,"Joke must be the sixth ticket only");
+  assert.equal(src==="enough-ticket.png",i===5,"Joke must be the sixth ticket only");
   assert.equal(src,expected[i],"Follow the new shuffled order");
   all.add(src);
  }

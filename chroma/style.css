@@ -1975,5 +1975,5 @@ rings show it. Native scrolling remains available before long-press lift. */
 .masthead-inner{gap:4px}
 .masthead-lockup{flex:1;justify-content:space-between;gap:8px}
 .masthead-lockup .wordmark{margin-left:auto;text-align:right}
-.info-button{justify-content:center;padding-right:0}
+.info-button{justify-content:center;padding-right:0;margin-left:-8px}
 .info-button .info-ink{right:13px}

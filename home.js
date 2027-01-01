@@ -140,7 +140,7 @@ const wordmarkFonts= document.fonts
 (() => {
   if(matchMedia('(prefers-reduced-motion: reduce)').matches || !document.referrer)return;
   const from=new URL(document.referrer);
-  if(from.origin!==location.origin || !/^\/(?:chroma|please-take-one)\/?(?:index\.html)?$/.test(from.pathname))return;
+  if(from.origin!==location.origin || !/^\/(?:chroma|insp-o-matic|please-take-one)\/?(?:index\.html)?$/.test(from.pathname))return;
   const logo=document.getElementById('homeWordmark');
   if(!logo?.animate)return;
   function expand(){

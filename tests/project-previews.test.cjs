@@ -68,7 +68,7 @@ test('each personal project is a single native link enclosing title, date and pr
   const section=html.match(/<section class="experience projects"[\s\S]*?<\/section>/)[0];
   const rows=[...section.matchAll(/<li>([\s\S]*?)<\/li>/g)];
   assert.equal(rows.length,4);
-  const destinations=['please-take-one/','https://girlzread.com/','chroma/','https://52slow.xyz/'];
+  const destinations=['insp-o-matic/','https://girlzread.com/','chroma/','https://52slow.xyz/'];
   assert.ok(rows[0][1].includes('<span class="date">2027</span>'));
   rows.forEach(([,row],i)=>{
     assert.match(row,/^\s*<a class="cue-link project-link"[^>]*>[\s\S]*<\/a>\s*$/);
@@ -80,4 +80,18 @@ test('each personal project is a single native link enclosing title, date and pr
     assert.ok(row.includes('aria-describedby="project-description-'+i+'"'));
     assert.ok(row.includes('id="project-description-'+i+'"'));
   });
+});
+
+test('Insp-O-Matic has a canonical route and a working legacy redirect',()=>{
+  const {readFileSync,existsSync}=require('node:fs');
+  const path=require('node:path');
+  const html=readFileSync(path.join(__dirname,'../insp-o-matic/index.html'),'utf8');
+  assert.ok(html.includes('<title>Insp-O-Matic — Ria Thompson</title>'));
+  assert.ok(html.includes('rel="canonical" href="https://riathompson.com/insp-o-matic/"'));
+  for(const asset of ['dispenser.webp','steel-wastebasket-front.webp','paper-grain.webp','crumpled.webp','reference-1.webp','reference-2.webp','reference-3.jpeg','reference-4.jpeg','greedy-ticket.png']){
+    assert.ok(existsSync(path.join(__dirname,'../insp-o-matic',asset)),asset);
+  }
+  const legacy=readFileSync(path.join(__dirname,'../please-take-one/index.html'),'utf8');
+  assert.ok(legacy.includes('url=/insp-o-matic/'));
+  assert.ok(legacy.includes("location.replace('/insp-o-matic/'+location.search+location.hash)"));
 });
